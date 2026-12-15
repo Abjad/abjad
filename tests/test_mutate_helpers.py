@@ -7,8 +7,7 @@ def test_mutate__are_contiguous_logical_voice_01():
     Even if components are all part of the same logical voice.
     """
 
-    voice = abjad.Voice(
-        r"""
+    voice = abjad.Voice(r"""
         {
             c'8
             d'8
@@ -21,8 +20,7 @@ def test_mutate__are_contiguous_logical_voice_01():
             g'8
             a'8
         }
-        """
-    )
+        """)
 
     voices = [voice, voice[0]]
     assert not abjad.mutate._are_contiguous_logical_voice(voices)
@@ -86,8 +84,7 @@ def test_mutate__are_contiguous_logical_voice_07():
     voice = abjad.Voice("c'8 d'8 e'8 f'8 g'8 a'8")
     abjad.beam(voice[:])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -99,8 +96,7 @@ def test_mutate__are_contiguous_logical_voice_07():
             a'8
             ]
         }
-        """
-    )
+        """)
 
     leaves = list(voice[:2]) + list(voice[-2:])
     assert not abjad.mutate._are_contiguous_logical_voice(leaves)
@@ -111,8 +107,7 @@ def test_mutate__are_contiguous_logical_voice_08():
     Is false when components belonging to same logical voice are ommitted.
     """
 
-    voice = abjad.Voice(
-        r"""
+    voice = abjad.Voice(r"""
         {
             c'8
             [
@@ -127,8 +122,7 @@ def test_mutate__are_contiguous_logical_voice_08():
             a'8
             ]
         }
-        """
-    )
+        """)
 
     components = list(voice[:1]) + list(voice[-1:])
     assert not abjad.mutate._are_contiguous_logical_voice(components)
@@ -167,8 +161,7 @@ def test_mutate__are_contiguous_same_parent_02():
     Is false for orphan components when orphans not allowed.
     """
 
-    voice = abjad.Voice(
-        r"""
+    voice = abjad.Voice(r"""
         {
             c'8
             d'8
@@ -177,11 +170,9 @@ def test_mutate__are_contiguous_same_parent_02():
             e'8
             f'8
         }
-        """
-    )
+        """)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -193,8 +184,7 @@ def test_mutate__are_contiguous_same_parent_02():
                 f'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.mutate._are_contiguous_same_parent([voice])
 
@@ -238,8 +228,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_01():
     logical_tie = abjad.get.logical_tie(leaves[1])
     result = abjad.mutate._fuse_leaves_by_immediate_parent(logical_tie)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             {
@@ -250,8 +239,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_01():
                 c'4
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert len(result) == 2
     assert abjad.wf.is_wellformed(staff)
@@ -265,8 +253,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_02():
     staff = abjad.Staff("c'8 c'8 c'8 c'8")
     abjad.tie(staff[:])
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -277,20 +264,17 @@ def test_mutate__fuse_leaves_by_immediate_parent_02():
             ~
             c'8
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     logical_tie = abjad.get.logical_tie(staff[1])
     result = abjad.mutate._fuse_leaves_by_immediate_parent(logical_tie)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'2
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
     assert len(result) == 1
@@ -317,8 +301,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_04():
     logical_tie = abjad.get.logical_tie(voice[0])
     result = abjad.mutate._fuse_leaves_by_immediate_parent(logical_tie)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -330,8 +313,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_04():
             r4
             r4
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
     assert len(result) == 1
@@ -347,8 +329,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_05():
     logical_tie = abjad.get.logical_tie(voice[0])
     result = abjad.mutate._fuse_leaves_by_immediate_parent(logical_tie)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \grace {
@@ -363,8 +344,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_05():
             r4
             r4
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
     assert len(result) == 1
@@ -379,8 +359,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_06():
     logical_tie = abjad.get.logical_tie(voice[0])
     result = abjad.mutate._fuse_leaves_by_immediate_parent(logical_tie)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -392,8 +371,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_06():
             r4
             r4
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
     assert len(result) == 1
@@ -410,8 +388,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_07():
     staff = abjad.Staff([voice])
     abjad.Score([staff], name="Score")
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -428,8 +405,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_07():
                 r2
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
     assert len(result) == 1
@@ -454,8 +430,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_08():
     logical_tie = abjad.get.logical_tie(staff[0])
     result = abjad.mutate._fuse_leaves_by_immediate_parent(logical_tie)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \grace {
@@ -474,8 +449,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_08():
             r4
             r4
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
     assert len(result) == 1
@@ -507,8 +481,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_09():
     logical_tie = abjad.get.logical_tie(voice[1])
     result = abjad.mutate._fuse_leaves_by_immediate_parent(logical_tie)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -531,8 +504,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_09():
                 r4
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
     assert len(result) == 1
@@ -559,8 +531,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_10():
     logical_tie = abjad.get.logical_tie(staff[0])
     result = abjad.mutate._fuse_leaves_by_immediate_parent(logical_tie)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \grace {
@@ -581,8 +552,7 @@ def test_mutate__fuse_leaves_by_immediate_parent_10():
             r4
             r4
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
     assert len(result) == 1
@@ -622,8 +592,7 @@ def test_mutate__immediately_precedes_04():
 def test_mutate__immediately_precedes_05():
     voice = abjad.Voice("{ c'8 d'8 e'8 f'8 } { g'8 a'8 b'8 c''8 }")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -639,8 +608,7 @@ def test_mutate__immediately_precedes_05():
                 c''8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.mutate._immediately_precedes(voice[0], voice[1])
     assert abjad.mutate._immediately_precedes(voice[0], voice[1][0])
@@ -651,8 +619,7 @@ def test_mutate__immediately_precedes_05():
 def test_mutate__immediately_precedes_06():
     voice = abjad.Voice(r"\tuplet 3/2 { c'8 d'8 e'8 } \tuplet 3/2 { f'8 e'8 d'8 }")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \tuplet 3/2
@@ -668,8 +635,7 @@ def test_mutate__immediately_precedes_06():
                 d'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.mutate._immediately_precedes(voice[0], voice[1])
     assert abjad.mutate._immediately_precedes(voice[0], voice[1][0])
@@ -682,8 +648,7 @@ def test_mutate__immediately_precedes_07():
         [abjad.Voice("c'8 d'8 e'8 f'8"), abjad.Voice("g'8 a'8 b'8 c''8")]
     )
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -701,8 +666,7 @@ def test_mutate__immediately_precedes_07():
                 c''8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.mutate._immediately_precedes(staff[0], staff[1])
     assert abjad.mutate._immediately_precedes(staff[0], staff[1][0])
@@ -717,8 +681,7 @@ def test_mutate__immediately_precedes_08():
     staff[0].set_name("foo")
     staff[1].set_name("foo")
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \context Voice = "foo"
@@ -736,8 +699,7 @@ def test_mutate__immediately_precedes_08():
                 c''8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.mutate._immediately_precedes(staff[0], staff[1])
     assert abjad.mutate._immediately_precedes(staff[0], staff[1][0])
@@ -751,8 +713,7 @@ def test_mutate__immediately_precedes_09():
     staff[0].set_name("foo")
     staff[1].set_name("bar")
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \context Voice = "foo"
@@ -770,8 +731,7 @@ def test_mutate__immediately_precedes_09():
                 c''8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.mutate._immediately_precedes(staff[0], staff[1])
     assert abjad.mutate._immediately_precedes(staff[0], staff[1][0])
@@ -783,8 +743,7 @@ def test_mutate__immediately_precedes_10():
     staff_2 = abjad.Staff([abjad.Voice("g'8 a'8 b'8 c''8")])
     container = abjad.Container([staff_1, staff_2])
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             \new Staff
             {
@@ -807,8 +766,7 @@ def test_mutate__immediately_precedes_10():
                 }
             }
         }
-        """
-    )
+        """)
 
     assert abjad.mutate._immediately_precedes(staff_1, staff_2)
     assert abjad.mutate._immediately_precedes(staff_1, staff_2[0])
@@ -834,8 +792,7 @@ def test_mutate__immediately_precedes_11():
     staff_2.set_simultaneous(True)
     container = abjad.Container([staff_1, staff_2])
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             \new Staff
             <<
@@ -872,8 +829,7 @@ def test_mutate__immediately_precedes_11():
                 }
             >>
         }
-        """
-    )
+        """)
 
     assert abjad.mutate._immediately_precedes(staff_1, staff_2)
     assert abjad.mutate._immediately_precedes(staff_1, staff_2[0])
@@ -909,8 +865,7 @@ def test_mutate__immediately_precedes_11():
 def test_mutate__immediately_precedes_12():
     voice = abjad.Voice("{ { c'8 d'8 e'8 f'8 } } { { g'8 a'8 b'8 c''8 } }")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -930,8 +885,7 @@ def test_mutate__immediately_precedes_12():
                 }
             }
         }
-        """
-    )
+        """)
 
     assert abjad.mutate._immediately_precedes(voice[0], voice[1])
     assert abjad.mutate._immediately_precedes(voice[0], voice[1][0])

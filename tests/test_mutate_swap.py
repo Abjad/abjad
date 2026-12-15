@@ -12,8 +12,7 @@ def test_Mutation_swap_01():
     leaves = abjad.select.leaves(voice)
     abjad.beam(leaves)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -31,14 +30,12 @@ def test_Mutation_swap_01():
                 ]
             }
         }
-        """
-    )
+        """)
 
     tuplet = abjad.Tuplet("4:3", [])
     abjad.mutate.swap(voice[:2], tuplet)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \tuplet 4/3
@@ -55,8 +52,7 @@ def test_Mutation_swap_01():
                 ]
             }
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(voice, do_not_check_overlapping_beams=True)
 
@@ -71,8 +67,7 @@ def test_Mutation_swap_02():
     voice.set_name("foo")
     abjad.beam(leaves)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \context Voice = "foo"
         {
             {
@@ -90,15 +85,13 @@ def test_Mutation_swap_02():
                 ]
             }
         }
-        """
-    )
+        """)
 
     new_voice = abjad.Voice()
     new_voice.set_name("foo")
     abjad.mutate.swap(voice[1:2], new_voice)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \context Voice = "foo"
         {
             {
@@ -117,8 +110,7 @@ def test_Mutation_swap_02():
                 ]
             }
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -132,8 +124,7 @@ def test_Mutation_swap_03():
     leaves = abjad.select.leaves(voice)
     abjad.beam(leaves)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -151,14 +142,12 @@ def test_Mutation_swap_03():
                 ]
             }
         }
-        """
-    )
+        """)
 
     tuplet = abjad.Tuplet("4:3", [])
     abjad.mutate.swap(voice[1:2], tuplet)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -177,8 +166,7 @@ def test_Mutation_swap_03():
                 ]
             }
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -222,8 +210,7 @@ def test_Mutation_swap_06():
     leaves = abjad.select.leaves(voice)
     abjad.beam(leaves)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -241,8 +228,7 @@ def test_Mutation_swap_06():
                 ]
             }
         }
-        """
-    )
+        """)
 
     tuplet = abjad.Tuplet("3:2", [])
     with pytest.raises(Exception):
@@ -256,29 +242,25 @@ def test_Mutation_swap_07():
 
     measure = abjad.Container("c'8 d'8 e'8 f'8")
 
-    assert abjad.lilypond(measure) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(measure) == abjad.string.normalize(r"""
         {
             c'8
             d'8
             e'8
             f'8
         }
-        """
-    )
+        """)
 
     new_measure = abjad.Container()
     abjad.mutate.swap(measure, new_measure)
 
-    assert abjad.lilypond(new_measure) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(new_measure) == abjad.string.normalize(r"""
         {
             c'8
             d'8
             e'8
             f'8
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(new_measure)

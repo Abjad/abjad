@@ -21,8 +21,7 @@ def test_Container___copy___01():
     container_1.set_simultaneous(True)
     container_2 = copy.copy(container_1)
 
-    assert abjad.lilypond(container_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container_1) == abjad.string.normalize(r"""
         <<
             \new Voice
             {
@@ -35,15 +34,12 @@ def test_Container___copy___01():
                 b'8
             }
         >>
-        """
-    )
+        """)
 
-    assert abjad.lilypond(container_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container_2) == abjad.string.normalize(r"""
         <<
         >>
-        """
-    )
+        """)
 
     assert container_1 is not container_2
 
@@ -55,8 +51,7 @@ def test_Container___delitem___01():
 
     voice = abjad.Voice("{ c'8 ( d'8 ) } { e'8 ( f'8 ) }")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -72,15 +67,13 @@ def test_Container___delitem___01():
                 )
             }
         }
-        """
-    )
+        """)
 
     container = voice[0]
     del voice[0]
 
     # container no longer appears in score
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -90,22 +83,19 @@ def test_Container___delitem___01():
                 )
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
     # container leaves are still slurred
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             c'8
             (
             d'8
             )
         }
-        """
-    ), print(abjad.lilypond(container))
+        """), print(abjad.lilypond(container))
 
     assert abjad.wf.is_wellformed(container)
 
@@ -118,8 +108,7 @@ def test_Container___delitem___02():
     voice = abjad.Voice("c'8 [ d'8 e'8 f'8 ]")
     del voice[1]
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -128,8 +117,7 @@ def test_Container___delitem___02():
             f'8
             ]
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -142,8 +130,7 @@ def test_Container___delitem___03():
     voice = abjad.Voice("c'8 [ d'8 e'8 f'8 ]")
     del voice[1:3]
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -151,8 +138,7 @@ def test_Container___delitem___03():
             f'8
             ]
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -165,16 +151,14 @@ def test_Container___delitem___04():
     voice = abjad.Voice("c'8 [ d'8 e'8 f'8 ]")
     del voice[:2]
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             e'8
             f'8
             ]
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(voice, do_not_check_overlapping_beams=True)
 
@@ -187,16 +171,14 @@ def test_Container___delitem___05():
     voice = abjad.Voice("c'8 [ d'8 e'8 f'8 ]")
     del voice[2:]
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
             [
             d'8
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -209,13 +191,11 @@ def test_Container___delitem___06():
     voice = abjad.Voice("c'8 [ d'8 e'8 f'8 ]")
     del voice[:]
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
         }
-        """
-    )
+        """)
 
     assert not len(voice)
 
@@ -229,8 +209,7 @@ def test_Container___delitem___07():
     del tuplet[1]
     abjad.makers.tweak_tuplet_bracket_edge_height(tuplet)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tweak edge-height #'(0.7 . 0)
         \tuplet 3/2
         {
@@ -239,8 +218,7 @@ def test_Container___delitem___07():
             e'8
             ]
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(tuplet)
 
@@ -255,8 +233,7 @@ def test_Container___delitem___08():
     abjad.glissando(leaves)
 
     string = abjad.lilypond(voice)
-    assert string == abjad.string.normalize(
-        r"""
+    assert string == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -271,15 +248,13 @@ def test_Container___delitem___08():
             f'8
             ]
         }
-        """
-    ), print(string)
+        """), print(string)
 
     leaf = leaves[1]
     del voice[1][0]
 
     string = abjad.lilypond(voice)
-    assert string == abjad.string.normalize(
-        r"""
+    assert string == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -292,8 +267,7 @@ def test_Container___delitem___08():
             f'8
             ]
         }
-        """
-    ), print(string)
+        """), print(string)
 
     assert abjad.wf.is_wellformed(voice)
     assert abjad.wf.is_wellformed(leaf)
@@ -306,8 +280,7 @@ def test_Container___delitem___09():
 
     voice = abjad.Voice("{ c'4 [ } d'4")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -316,21 +289,18 @@ def test_Container___delitem___09():
             }
             d'4
         }
-        """
-    )
+        """)
 
     assert len(voice._dependent_wrappers) == 1
 
     del voice[0]
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             d'4
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert len(voice._dependent_wrappers) == 0
 
@@ -455,12 +425,10 @@ def test_Container___init___01():
     container = abjad.Container([])
 
     assert isinstance(container, abjad.Container)
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
         }
-        """
-    )
+        """)
 
 
 def test_Container___init___02():
@@ -471,15 +439,13 @@ def test_Container___init___02():
     container = abjad.Container("c'8 d'8 e'8")
 
     assert isinstance(container, abjad.Container)
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             c'8
             d'8
             e'8
         }
-        """
-    )
+        """)
 
 
 def test_Container___setitem___01():
@@ -489,8 +455,7 @@ def test_Container___setitem___01():
 
     voice = abjad.Voice("c'8 [ d'8 ] e'8 f'8")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -500,13 +465,11 @@ def test_Container___setitem___01():
             e'8
             f'8
         }
-        """
-    )
+        """)
 
     voice[1] = abjad.Note("c''8")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -515,8 +478,7 @@ def test_Container___setitem___01():
             e'8
             f'8
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -528,8 +490,7 @@ def test_Container___setitem___02():
 
     voice = abjad.Voice("c'8 [ d'8 ] e'8 f'8")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -539,13 +500,11 @@ def test_Container___setitem___02():
             e'8
             f'8
         }
-        """
-    )
+        """)
 
     voice[1] = abjad.Container("c'16 c'16 c'16")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -558,8 +517,7 @@ def test_Container___setitem___02():
             e'8
             f'8
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -571,8 +529,7 @@ def test_Container___setitem___03():
 
     voice = abjad.Voice("{ c'8 [ d'8 } { e'8 f'8 ] }")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -586,13 +543,11 @@ def test_Container___setitem___03():
                 ]
             }
         }
-        """
-    )
+        """)
 
     voice[1] = abjad.Note("c''8")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -602,8 +557,7 @@ def test_Container___setitem___03():
             }
             c''8
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -617,8 +571,7 @@ def test_Container___setitem___04():
     leaves = abjad.select.leaves(voice)
     abjad.beam(leaves)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -632,13 +585,11 @@ def test_Container___setitem___04():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     voice[1] = abjad.Tuplet("3:2", "c'8 d'8 e'8")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -653,8 +604,7 @@ def test_Container___setitem___04():
                 e'8
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -666,8 +616,7 @@ def test_Container___setitem___05():
 
     voice = abjad.Voice("{ c'8 [ d'8 } { e'8 f'8 ] }")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -681,13 +630,11 @@ def test_Container___setitem___05():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     voice[1] = abjad.Note("c''8")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -697,8 +644,7 @@ def test_Container___setitem___05():
             }
             c''8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -713,8 +659,7 @@ def test_Container___setitem___06():
     )
     voice = abjad.Voice("{ c'8 d'8 e'8 f'8 } { g'8 a'8 b'8 c''8 }")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -730,13 +675,11 @@ def test_Container___setitem___06():
                 c''8
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     voice[1] = abjad.Rest("r2")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -747,8 +690,7 @@ def test_Container___setitem___06():
             }
             r2
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -770,8 +712,7 @@ def test_Container___setitem___07():
     voice_1 = abjad.Voice(notes[:3])
     abjad.beam(voice_1[:])
 
-    assert abjad.lilypond(voice_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_1) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -780,14 +721,12 @@ def test_Container___setitem___07():
             e'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice_1))
+        """), print(abjad.lilypond(voice_1))
 
     voice_2 = abjad.Voice(notes[3:])
     abjad.beam(voice_2[:])
 
-    assert abjad.lilypond(voice_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_2) == abjad.string.normalize(r"""
         \new Voice
         {
             f'8
@@ -796,13 +735,11 @@ def test_Container___setitem___07():
             a'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice_2))
+        """), print(abjad.lilypond(voice_2))
 
     voice_1[1] = voice_2[1]
 
-    assert abjad.lilypond(voice_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_1) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -811,13 +748,11 @@ def test_Container___setitem___07():
             e'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice_1))
+        """), print(abjad.lilypond(voice_1))
 
     assert abjad.wf.is_wellformed(voice_1)
 
-    assert abjad.lilypond(voice_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_2) == abjad.string.normalize(r"""
         \new Voice
         {
             f'8
@@ -825,8 +760,7 @@ def test_Container___setitem___07():
             a'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice_2))
+        """), print(abjad.lilypond(voice_2))
 
     assert abjad.wf.is_wellformed(voice_2)
 
@@ -848,8 +782,7 @@ def test_Container___setitem___08():
     voice_1 = abjad.Voice(notes[:3])
     abjad.beam(voice_1[:])
 
-    assert abjad.lilypond(voice_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_1) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -858,8 +791,7 @@ def test_Container___setitem___08():
             e'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice_1))
+        """), print(abjad.lilypond(voice_1))
 
     voice_2 = abjad.Voice(notes[3:])
     abjad.mutate.wrap(voice_2[1:3], abjad.Container())
@@ -867,8 +799,7 @@ def test_Container___setitem___08():
     leaves = abjad.select.leaves(voice_2[1])
     abjad.slur(leaves)
 
-    assert abjad.lilypond(voice_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_2) == abjad.string.normalize(r"""
         \new Voice
         {
             f'8
@@ -880,13 +811,11 @@ def test_Container___setitem___08():
             }
             b'8
         }
-        """
-    ), print(abjad.lilypond(voice_2))
+        """), print(abjad.lilypond(voice_2))
 
     voice_1[1] = voice_2[1]
 
-    assert abjad.lilypond(voice_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_1) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -900,20 +829,17 @@ def test_Container___setitem___08():
             e'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice_1))
+        """), print(abjad.lilypond(voice_1))
 
     assert abjad.wf.is_wellformed(voice_1)
 
-    assert abjad.lilypond(voice_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_2) == abjad.string.normalize(r"""
         \new Voice
         {
             f'8
             b'8
         }
-        """
-    ), print(abjad.lilypond(voice_2))
+        """), print(abjad.lilypond(voice_2))
 
     assert abjad.wf.is_wellformed(voice_2)
 
@@ -926,8 +852,7 @@ def test_Container___setitem___09():
     staff = abjad.Staff("c'8 d'8 e'8 f'8")
     staff[2:2] = [abjad.Note("g'8")]
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -936,8 +861,7 @@ def test_Container___setitem___09():
             e'8
             f'8
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
 
@@ -952,8 +876,7 @@ def test_Container___setitem___10():
     note = abjad.Note("g'8")
     voice[2:2] = [note]
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -964,8 +887,7 @@ def test_Container___setitem___10():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -991,8 +913,7 @@ def test_Container___setitem___11():
     voice = abjad.Voice(beginning + end)
     abjad.beam(voice[:])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1002,13 +923,11 @@ def test_Container___setitem___11():
             a'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     voice[2:2] = middle
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1020,8 +939,7 @@ def test_Container___setitem___11():
             a'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1036,8 +954,7 @@ def test_Container___setitem___12():
     note = abjad.Note("c''8")
     voice[1:3] = [note]
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1046,8 +963,7 @@ def test_Container___setitem___12():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1062,8 +978,7 @@ def test_Container___setitem___13():
     notes = [abjad.Note("b'8"), abjad.Note("a'8"), abjad.Note("g'8")]
     voice[1:3] = notes
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1074,8 +989,7 @@ def test_Container___setitem___13():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1087,8 +1001,7 @@ def test_Container___setitem___14():
 
     staff = abjad.Staff("{ c'8 [ d'8 } { e'8 f'8 ] }")
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             {
@@ -1102,14 +1015,12 @@ def test_Container___setitem___14():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     container = staff[0]
     staff[0:1] = container[:]
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -1121,8 +1032,7 @@ def test_Container___setitem___14():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
     assert len(container) == 0
@@ -1136,8 +1046,7 @@ def test_Container___setitem___15():
 
     staff = abjad.Staff("{ c'8 [ d'8 } { e'8 f'8 ] }")
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             {
@@ -1151,13 +1060,11 @@ def test_Container___setitem___15():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     staff[0:0] = staff[0][:1]
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -1171,8 +1078,7 @@ def test_Container___setitem___15():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
 
@@ -1188,8 +1094,7 @@ def test_Container___setitem___16():
 
     staff = abjad.Staff("{ c'8 [ d'8 } { e'8 f'8 ] }")
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             {
@@ -1203,13 +1108,11 @@ def test_Container___setitem___16():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     staff[0:0] = staff[0][:]
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -1223,8 +1126,7 @@ def test_Container___setitem___16():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
 
 def test_Container___setitem___17():
@@ -1238,8 +1140,7 @@ def test_Container___setitem___17():
 
     staff = abjad.Staff("{ c'8 [ d'8 } { e'8 f'8 ] }")
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             {
@@ -1253,15 +1154,13 @@ def test_Container___setitem___17():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     container = staff[0]
     staff[0:0] = container[:]
     container[0:0] = staff[-1][:1]
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -1275,8 +1174,7 @@ def test_Container___setitem___17():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
 
@@ -1289,8 +1187,7 @@ def test_Container___setitem___18():
     voice = abjad.Voice("c'8 [ d'8 e'8 f'8 ]")
     voice[-1000:-1000] = [abjad.Rest("r8")]
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             r8
@@ -1301,11 +1198,9 @@ def test_Container___setitem___18():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             r8
@@ -1316,8 +1211,7 @@ def test_Container___setitem___18():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1330,8 +1224,7 @@ def test_Container___setitem___19():
     voice = abjad.Voice("c'8 [ d'8 e'8 f'8 ]")
     voice[1000:1000] = [abjad.Rest("r8")]
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1342,8 +1235,7 @@ def test_Container___setitem___19():
             ]
             r8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1359,8 +1251,7 @@ def test_Container___setitem___20():
     outer_container = abjad.Container()
     abjad.mutate.wrap(inner_container, outer_container)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -1374,15 +1265,13 @@ def test_Container___setitem___20():
             }
             f'8
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     # sets contents of outer container to nothing
     outer_container[:] = []
 
     # outer container is empty and remains in score
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -1390,19 +1279,16 @@ def test_Container___setitem___20():
             }
             f'8
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
-    assert abjad.lilypond(inner_container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(inner_container) == abjad.string.normalize(r"""
         {
             d'8
             [
             e'8
             ]
         }
-        """
-    ), print(abjad.lilypond(inner_container))
+        """), print(abjad.lilypond(inner_container))
 
     # ALTERNATIVE: use del(container)
     staff = abjad.Staff("c'8 d'8 [ e'8 ] f'8")
@@ -1411,8 +1297,7 @@ def test_Container___setitem___20():
     outer_container = abjad.Container()
     abjad.mutate.wrap(inner_container, outer_container)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -1426,15 +1311,13 @@ def test_Container___setitem___20():
             }
             f'8
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     # deletes outer container
     del outer_container[:]
 
     # outer container is empty and remains in score (as before)
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -1442,20 +1325,17 @@ def test_Container___setitem___20():
             }
             f'8
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     # inner container leaves are still spanned
-    assert abjad.lilypond(inner_container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(inner_container) == abjad.string.normalize(r"""
         {
             d'8
             [
             e'8
             ]
         }
-        """
-    ), print(abjad.lilypond(inner_container))
+        """), print(abjad.lilypond(inner_container))
 
 
 def test_Container_append_01():
@@ -1467,8 +1347,7 @@ def test_Container_append_01():
     abjad.beam(voice[:])
     voice.append(abjad.Container("e'8 f'8"))
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1480,8 +1359,7 @@ def test_Container_append_01():
                 f'8
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1496,8 +1374,7 @@ def test_Container_append_02():
     abjad.beam(tuplet[:])
     tuplet.append(abjad.Note("f'16"), preserve_duration=True)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 7/4
         {
             c'8
@@ -1507,8 +1384,7 @@ def test_Container_append_02():
             ]
             f'16
         }
-        """
-    ), print(abjad.lilypond(tuplet))
+        """), print(abjad.lilypond(tuplet))
 
     assert abjad.wf.is_wellformed(tuplet)
 
@@ -1539,8 +1415,7 @@ def test_Container_append_04():
     voice_1 = abjad.Voice("c'8 d'8 e'8")
     abjad.beam(voice_1[:])
 
-    assert abjad.lilypond(voice_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_1) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1549,14 +1424,12 @@ def test_Container_append_04():
             e'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice_1))
+        """), print(abjad.lilypond(voice_1))
 
     voice_2 = abjad.Voice("c'8 d'8 e'8 f'8")
     abjad.beam(voice_2[:])
 
-    assert abjad.lilypond(voice_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_2) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1566,13 +1439,11 @@ def test_Container_append_04():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice_2))
+        """), print(abjad.lilypond(voice_2))
 
     voice_1.append(voice_2[-1])
 
-    assert abjad.lilypond(voice_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_1) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1583,11 +1454,9 @@ def test_Container_append_04():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice_1))
+        """), print(abjad.lilypond(voice_1))
 
-    assert abjad.lilypond(voice_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_2) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1595,8 +1464,7 @@ def test_Container_append_04():
             d'8
             e'8
         }
-        """
-    ), print(abjad.lilypond(voice_2))
+        """), print(abjad.lilypond(voice_2))
 
 
 def test_Container_append_05():
@@ -1608,8 +1476,7 @@ def test_Container_append_05():
     voice = abjad.Voice("c'8 d'8 e'8 f'8")
     abjad.beam(voice[:])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1619,13 +1486,11 @@ def test_Container_append_05():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     voice.append(voice[1])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1635,8 +1500,7 @@ def test_Container_append_05():
             ]
             d'8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1662,8 +1526,7 @@ def test_Container_extend_01():
     abjad.beam(voice[:])
     voice.extend([abjad.Note("c'8"), abjad.Note("d'8")])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1673,8 +1536,7 @@ def test_Container_extend_01():
             c'8
             d'8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1691,8 +1553,7 @@ def test_Container_extend_02():
     abjad.beam(voice_2[:])
     voice_1.extend(voice_2)
 
-    assert abjad.lilypond(voice_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_1) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1704,8 +1565,7 @@ def test_Container_extend_02():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice_1))
+        """), print(abjad.lilypond(voice_1))
 
     assert abjad.wf.is_wellformed(voice_1)
 
@@ -1719,8 +1579,7 @@ def test_Container_extend_03():
     abjad.beam(voice[:])
     voice.extend([])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1728,8 +1587,7 @@ def test_Container_extend_03():
             d'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1743,8 +1601,7 @@ def test_Container_extend_04():
     abjad.beam(voice[:])
     voice.extend(abjad.Voice([]))
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1752,8 +1609,7 @@ def test_Container_extend_04():
             d'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1800,8 +1656,7 @@ def test_Container_extend_07():
 
     voice_1.extend(voice_2[-2:])
 
-    assert abjad.lilypond(voice_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_1) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1812,19 +1667,16 @@ def test_Container_extend_07():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice_1))
+        """), print(abjad.lilypond(voice_1))
 
-    assert abjad.lilypond(voice_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_2) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
             [
             d'8
         }
-        """
-    ), print(abjad.lilypond(voice_2))
+        """), print(abjad.lilypond(voice_2))
 
 
 def test_Container_extend_08():
@@ -1840,8 +1692,7 @@ def test_Container_extend_08():
     abjad.beam(voice_2[:])
     abjad.slur(voice_2[-2:])
 
-    assert abjad.lilypond(voice_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_2) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1853,13 +1704,11 @@ def test_Container_extend_08():
             )
             ]
         }
-        """
-    ), print(abjad.lilypond(voice_2))
+        """), print(abjad.lilypond(voice_2))
 
     voice_1.extend(voice_2[-2:])
 
-    assert abjad.lilypond(voice_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_1) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1872,19 +1721,16 @@ def test_Container_extend_08():
             )
             ]
         }
-        """
-    ), print(abjad.lilypond(voice_1))
+        """), print(abjad.lilypond(voice_1))
 
-    assert abjad.lilypond(voice_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_2) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
             [
             d'8
         }
-        """
-    ), print(abjad.lilypond(voice_2))
+        """), print(abjad.lilypond(voice_2))
 
 
 def test_Container_extend_09():
@@ -1895,8 +1741,7 @@ def test_Container_extend_09():
     container = abjad.Container([])
     container.extend("c'4 ( d'4 e'4 f'4 )")
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             c'4
             (
@@ -1905,8 +1750,7 @@ def test_Container_extend_09():
             f'4
             )
         }
-        """
-    ), print(abjad.lilypond(container))
+        """), print(abjad.lilypond(container))
 
     assert abjad.wf.is_wellformed(container)
 
@@ -1927,8 +1771,7 @@ def test_Container_extend_10():
     container = abjad.Container()
     container.extend(components)
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             c'4
             d'4
@@ -1939,8 +1782,7 @@ def test_Container_extend_10():
             b'4
             c''4
         }
-        """
-    ), print(abjad.lilypond(container))
+        """), print(abjad.lilypond(container))
 
     assert abjad.wf.is_wellformed(container)
 
@@ -1968,8 +1810,7 @@ def test_Container_insert_01():
     voice.insert(0, abjad.Rest("r8"))
 
     assert abjad.wf.is_wellformed(voice)
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             r8
@@ -1980,8 +1821,7 @@ def test_Container_insert_01():
             f'8
             ]
         }
-        """
-    )
+        """)
 
 
 def test_Container_insert_02():
@@ -1990,8 +1830,7 @@ def test_Container_insert_02():
     voice.insert(1, abjad.Note("cs'8"))
 
     assert abjad.wf.is_wellformed(voice)
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -2002,8 +1841,7 @@ def test_Container_insert_02():
             f'8
             ]
         }
-        """
-    )
+        """)
 
 
 def test_Container_insert_03():
@@ -2012,8 +1850,7 @@ def test_Container_insert_03():
     voice.insert(4, abjad.Rest("r4"))
 
     assert abjad.wf.is_wellformed(voice)
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -2024,8 +1861,7 @@ def test_Container_insert_03():
             ]
             r4
         }
-        """
-    )
+        """)
 
 
 def test_Container_insert_04():
@@ -2038,8 +1874,7 @@ def test_Container_insert_04():
     voice.insert(1000, abjad.Rest("r4"))
 
     assert abjad.wf.is_wellformed(voice)
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -2050,8 +1885,7 @@ def test_Container_insert_04():
             ]
             r4
         }
-        """
-    )
+        """)
 
 
 def test_Container_insert_05():
@@ -2064,8 +1898,7 @@ def test_Container_insert_05():
     voice.insert(-1, abjad.Note("eqs'8"))
 
     assert abjad.wf.is_wellformed(voice)
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -2076,8 +1909,7 @@ def test_Container_insert_05():
             f'8
             ]
         }
-        """
-    )
+        """)
 
 
 def test_Container_insert_06():
@@ -2090,8 +1922,7 @@ def test_Container_insert_06():
     voice.insert(-1000, abjad.Rest("r8"))
 
     assert abjad.wf.is_wellformed(voice)
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             r8
@@ -2102,8 +1933,7 @@ def test_Container_insert_06():
             f'8
             ]
         }
-        """
-    )
+        """)
 
 
 def test_Container_insert_07():
@@ -2129,8 +1959,7 @@ def test_Container_insert_08():
     voice.insert(1, abjad.Note("cs'8"))
 
     assert abjad.wf.is_wellformed(voice)
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -2141,8 +1970,7 @@ def test_Container_insert_08():
             f'8
             ]
         }
-        """
-    )
+        """)
 
 
 def test_Container_is_simultaneous_01():
@@ -2189,8 +2017,7 @@ def test_Container_is_simultaneous_04():
     container = abjad.Container([abjad.Voice("c'8 cs'8"), abjad.Voice("d'8 ef'8")])
     container.set_simultaneous(True)
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         <<
             \new Voice
             {
@@ -2203,8 +2030,7 @@ def test_Container_is_simultaneous_04():
                 ef'8
             }
         >>
-        """
-    )
+        """)
 
 
 def test_Container_is_simultaneous_05():
@@ -2231,8 +2057,7 @@ def test_Container_pop_01():
     abjad.slur(voice[:])
     abjad.beam(voice[1:2], beam_lone_notes=True)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -2244,13 +2069,11 @@ def test_Container_pop_01():
             f'8
             )
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     result = voice.pop(1)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -2259,8 +2082,7 @@ def test_Container_pop_01():
             f'8
             )
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -2279,8 +2101,7 @@ def test_Container_pop_02():
     leaves = abjad.select.leaves(voice)
     abjad.beam(leaves)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -2294,13 +2115,11 @@ def test_Container_pop_02():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     container = voice.pop()
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -2309,20 +2128,17 @@ def test_Container_pop_02():
                 d'8
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             e'8
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(container))
+        """), print(abjad.lilypond(container))
 
     assert abjad.wf.is_wellformed(container)
 
@@ -2338,8 +2154,7 @@ def test_Container_remove_01():
     abjad.slur(voice[:])
     abjad.beam(voice[1:2], beam_lone_notes=True)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -2351,14 +2166,12 @@ def test_Container_remove_01():
             f'8
             )
         }
-        """
-    )
+        """)
 
     note = voice[1]
     voice.remove(note)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -2367,8 +2180,7 @@ def test_Container_remove_01():
             f'8
             )
         }
-        """
-    )
+        """)
 
     "Note is now d'8 [ ]"
 
@@ -2388,8 +2200,7 @@ def test_Container_remove_02():
     voice = abjad.Voice("{ c'8 d'8 } { e'8 f'8 }")
     container = voice[0]
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -2401,13 +2212,11 @@ def test_Container_remove_02():
                 f'8
             }
         }
-        """
-    )
+        """)
 
     voice.remove(container)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -2415,19 +2224,16 @@ def test_Container_remove_02():
                 f'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(voice)
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             c'8
             d'8
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(container)
 

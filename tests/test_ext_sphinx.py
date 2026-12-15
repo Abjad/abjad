@@ -64,8 +64,7 @@ def test_ext_sphinx_02(app, status, warning, rm_dirs):
     app.build()
     _assert_no_unexpected_warnings(warning.getvalue().strip())
     index_path = pathlib.Path(app.srcdir) / "_build" / "text" / "index.txt"
-    assert normalize(index_path.read_text()) == normalize(
-        r"""
+    assert normalize(index_path.read_text()) == normalize(r"""
         Fake Docs
         *********
 
@@ -193,5 +192,4 @@ def test_ext_sphinx_02(app, status, warning, rm_dirs):
                    \pageBreak
                }
            }
-        """
-    )
+        """)

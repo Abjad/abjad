@@ -55,27 +55,23 @@ def test_Chord___copy___04():
     abjad.tweak(chord_1.note_heads()[0], r"\tweak color #red")
     chord_2 = copy.copy(chord_1)
 
-    assert abjad.lilypond(chord_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(chord_1) == abjad.string.normalize(r"""
         <
             \tweak color #red
             c'
             e'
             g'
         >4
-        """
-    )
+        """)
 
-    assert abjad.lilypond(chord_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(chord_2) == abjad.string.normalize(r"""
         <
             \tweak color #red
             c'
             e'
             g'
         >4
-        """
-    )
+        """)
 
     assert abjad.lilypond(chord_1) == abjad.lilypond(chord_2)
     assert chord_1 is not chord_2
@@ -123,27 +119,23 @@ def test_Chord___deepcopy___01():
     abjad.tweak(chord_1.note_heads()[0], r"\tweak color #red")
     chord_2 = copy.deepcopy(chord_1)
 
-    assert abjad.lilypond(chord_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(chord_1) == abjad.string.normalize(r"""
         <
             \tweak color #red
             c'
             e'
             g'
         >4
-        """
-    )
+        """)
 
-    assert abjad.lilypond(chord_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(chord_2) == abjad.string.normalize(r"""
         <
             \tweak color #red
             c'
             e'
             g'
         >4
-        """
-    )
+        """)
 
     assert abjad.lilypond(chord_1) == abjad.lilypond(chord_2)
     assert chord_1 is not chord_2

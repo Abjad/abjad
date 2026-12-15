@@ -255,8 +255,7 @@ def test_StartTrillSpan_01():
     stop_trill_span = abjad.StopTrillSpan()
     abjad.attach(stop_trill_span, voice[-1])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \pitchedTrill
@@ -267,8 +266,7 @@ def test_StartTrillSpan_01():
             f'4
             \stopTrillSpan
         }
-        """
-    )
+        """)
 
 
 def test_indicators_Dynamic_01():

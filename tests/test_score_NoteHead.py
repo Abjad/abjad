@@ -111,38 +111,32 @@ def test_NoteHead_is_parenthesized_01():
 def test_NoteHead_is_parenthesized_02():
     note_head = abjad.NoteHead(abjad.NamedPitch("c'"))
     note_head.set_is_parenthesized(True)
-    assert abjad.lilypond(note_head) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(note_head) == abjad.string.normalize(r"""
         \parenthesize
         c'
-        """
-    )
+        """)
 
 
 def test_NoteHead_is_parenthesized_03():
     note = abjad.Note("c'4")
     note.note_head().set_is_parenthesized(True)
-    assert abjad.lilypond(note) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(note) == abjad.string.normalize(r"""
         \parenthesize
         c'4
-        """
-    )
+        """)
 
 
 def test_NoteHead_is_parenthesized_04():
     chord = abjad.Chord("<c' e' g'>4")
     chord.note_heads()[1].set_is_parenthesized(True)
-    assert abjad.lilypond(chord) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(chord) == abjad.string.normalize(r"""
         <
             c'
             \parenthesize
             e'
             g'
         >4
-        """
-    )
+        """)
 
 
 def test_NoteHead_written_pitch_01():

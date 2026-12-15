@@ -13,8 +13,7 @@ def test_mutate_replace_01():
     abjad.beam(voice[2:])
     abjad.hairpin("< !", voice[:])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -28,8 +27,7 @@ def test_mutate_replace_01():
             \!
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     old_notes = voice[1:3]
     new_notes = [
@@ -42,8 +40,7 @@ def test_mutate_replace_01():
 
     abjad.mutate.replace(old_notes, new_notes)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -58,8 +55,7 @@ def test_mutate_replace_01():
             \!
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -75,8 +71,7 @@ def test_mutate_replace_02():
     abjad.beam(voice[:2])
     abjad.beam(voice[2:])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -88,8 +83,7 @@ def test_mutate_replace_02():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     old_notes = voice[:1]
     new_notes = [
@@ -102,8 +96,7 @@ def test_mutate_replace_02():
     abjad.mutate.replace(old_notes, new_notes)
     abjad.attach(abjad.StartBeam(), voice[0])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c''16
@@ -119,8 +112,7 @@ def test_mutate_replace_02():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -136,8 +128,7 @@ def test_mutate_replace_03():
     abjad.beam(voice[:2])
     abjad.beam(voice[2:])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -149,8 +140,7 @@ def test_mutate_replace_03():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     old_notes = voice[:2]
     new_notes = [
@@ -162,8 +152,7 @@ def test_mutate_replace_03():
     ]
     abjad.mutate.replace(old_notes, new_notes)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c''16
@@ -176,8 +165,7 @@ def test_mutate_replace_03():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -193,8 +181,7 @@ def test_mutate_replace_04():
     abjad.beam(voice[:2])
     abjad.beam(voice[2:])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -206,8 +193,7 @@ def test_mutate_replace_04():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     old_notes = voice[:3]
     new_notes = [
@@ -220,8 +206,7 @@ def test_mutate_replace_04():
     abjad.mutate.replace(old_notes, new_notes)
     abjad.attach(abjad.StartBeam(), voice[0])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c''16
@@ -233,8 +218,7 @@ def test_mutate_replace_04():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -250,8 +234,7 @@ def test_mutate_replace_05():
     abjad.beam(voice[:2])
     abjad.beam(voice[2:])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -263,8 +246,7 @@ def test_mutate_replace_05():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     old_notes = voice[:]
     new_notes = [
@@ -276,8 +258,7 @@ def test_mutate_replace_05():
     ]
     abjad.mutate.replace(old_notes, new_notes)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c''16
@@ -286,8 +267,7 @@ def test_mutate_replace_05():
             c''16
             c''16
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -306,8 +286,7 @@ def test_mutate_replace_06():
     staff = abjad.Staff([abjad.Voice("c'8 d'8 e'8 f'8")])
     abjad.beam(staff[0][:])
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -320,15 +299,13 @@ def test_mutate_replace_06():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     components = staff[:1]
     voice = components[0]
     abjad.mutate.replace(components, staff[0][:])
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -338,8 +315,7 @@ def test_mutate_replace_06():
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert not voice
     assert abjad.wf.is_wellformed(staff)

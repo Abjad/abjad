@@ -80,8 +80,7 @@ def test_get_leaf_06():
     container_2 = abjad.Container("e'8 f'8 fs'8 g'8")
     voice = abjad.Voice([container_1, container_2])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -97,8 +96,7 @@ def test_get_leaf_06():
                 g'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(container_1[0], 1) is container_1[1]
     assert abjad.get.leaf(container_1[1], 1) is container_1[2]
@@ -122,8 +120,7 @@ def test_get_leaf_07():
     tuplet_2 = abjad.Tuplet("3:2", "ef'8 e'8 f'8")
     voice = abjad.Voice([tuplet_1, tuplet_2])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \tuplet 3/2
@@ -139,8 +136,7 @@ def test_get_leaf_07():
                 f'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(tuplet_1[0], 1) is tuplet_1[1]
     assert abjad.get.leaf(tuplet_1[1], 1) is tuplet_1[2]
@@ -168,8 +164,7 @@ def test_get_leaf_08():
     voice_2 = abjad.Voice("e'8 f'8 fs'8 g'8")
     staff = abjad.Staff([voice_1, voice_2])
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -187,8 +182,7 @@ def test_get_leaf_08():
                 g'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(voice_1[3], 1) is None
     assert abjad.get.leaf(voice_2[0], -1) is None
@@ -203,8 +197,7 @@ def test_get_leaf_09():
     voice_2 = abjad.Voice("e'8 f'8 fs'8 g'8", name="Violin.Voice")
     staff = abjad.Staff([voice_1, voice_2])
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \context Voice = "Violin.Voice"
@@ -222,8 +215,7 @@ def test_get_leaf_09():
                 g'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(voice_1[0], 1) is voice_1[1]
     assert abjad.get.leaf(voice_1[1], 1) is voice_1[2]
@@ -245,8 +237,7 @@ def test_get_leaf_10():
     voice_2 = abjad.Voice("e'8 f'8 fs'8 g'8", name="Flute.Voice")
     staff = abjad.Staff([voice_1, voice_2])
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \context Voice = "Violin.Voice"
@@ -264,8 +255,7 @@ def test_get_leaf_10():
                 g'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(voice_1[0], 1) is voice_1[1]
     assert abjad.get.leaf(voice_1[1], 1) is voice_1[2]
@@ -289,8 +279,7 @@ def test_get_leaf_11():
     staff_2 = abjad.Staff([voice_2], name="Violin.Staff")
     container = abjad.Container([staff_1, staff_2])
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             \context Staff = "Violin.Staff"
             {
@@ -313,8 +302,7 @@ def test_get_leaf_11():
                 }
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(voice_1[3], 1) is voice_2[0]
     assert abjad.get.leaf(voice_2[0], -1) is voice_1[3]
@@ -341,8 +329,7 @@ def test_get_leaf_12():
     )
     container = abjad.Container([staff_1, staff_2])
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             \context Staff = "mystaff"
             <<
@@ -379,8 +366,7 @@ def test_get_leaf_12():
                 }
             >>
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(lower_voice_1[3], 1) is lower_voice_2[0]
     assert abjad.get.leaf(higher_voice_1[3], 1) is higher_voice_2[0]
@@ -400,8 +386,7 @@ def test_get_leaf_13():
     container_2 = abjad.Container([container_2])
     voice = abjad.Voice([container_1, container_2])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -421,8 +406,7 @@ def test_get_leaf_13():
                 }
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(container_1[0][0], 1) is container_1[0][1]
     assert abjad.get.leaf(container_1[0][1], 1) is container_1[0][2]
@@ -447,8 +431,7 @@ def test_get_leaf_14():
     container_2 = abjad.Container([container_2])
     voice = abjad.Voice([container_1, container_2])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -468,8 +451,7 @@ def test_get_leaf_14():
                 }
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(container_1[0], 1) is container_1[1]
     assert abjad.get.leaf(container_1[1], 1) is container_1[2]
@@ -494,8 +476,7 @@ def test_get_leaf_15():
     container_2 = abjad.Container("e'8 f'8 fs'8 g'8")
     voice = abjad.Voice([container_1, container_2])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -515,8 +496,7 @@ def test_get_leaf_15():
                 g'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(container_1[0][0][0], 1) is container_1[0][0][1]
     assert abjad.get.leaf(container_1[0][0][1], 1) is container_1[0][0][2]
@@ -538,8 +518,7 @@ def test_get_leaf_16():
     container_2 = abjad.Container("ef'8 e'8")
     voice = abjad.Voice([container_1, abjad.Note("d'8"), container_2])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -552,8 +531,7 @@ def test_get_leaf_16():
                 e'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(container_1[1], 1) is voice[1]
     assert abjad.get.leaf(voice[1], 1) is container_2[0]
@@ -571,8 +549,7 @@ def test_get_leaf_17():
     tuplet_2 = abjad.Tuplet("3:2", "e'8 f'8 fs'8")
     voice = abjad.Voice([tuplet_1, abjad.Note("ef'8"), tuplet_2])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \tuplet 3/2
@@ -589,8 +566,7 @@ def test_get_leaf_17():
                 fs'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(tuplet_1[-1], 1) is voice[1]
     assert abjad.get.leaf(voice[1], 1) is tuplet_2[0]
@@ -608,8 +584,7 @@ def test_get_leaf_18():
     contents = [abjad.Note("c'4"), inner_tuplet, abjad.Note("c'4")]
     tuplet = abjad.Tuplet("3:2", contents)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 3/2
         {
             c'4
@@ -621,8 +596,7 @@ def test_get_leaf_18():
             }
             c'4
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(tuplet[0], 1) is inner_tuplet[0]
     assert abjad.get.leaf(inner_tuplet[-1], 1) is tuplet[-1]
@@ -640,8 +614,7 @@ def test_get_leaf_19():
     voice_2 = abjad.Voice("e'8 f'8 fs'8 g'8")
     staff = abjad.Staff([voice_1, note, voice_2])
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -659,8 +632,7 @@ def test_get_leaf_19():
                 g'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(voice_1[-1], 1) is None
     assert abjad.get.leaf(note, 1) is None
@@ -679,8 +651,7 @@ def test_get_leaf_20():
     voice_3 = abjad.Voice("e'8 f'8 fs'8 g'8", name="My Voice")
     staff = abjad.Staff([voice_1, voice_2, voice_3])
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \context Voice = "My Voice"
@@ -704,8 +675,7 @@ def test_get_leaf_20():
                 g'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(voice_1[-1], 1) is None
     assert abjad.get.leaf(voice_2[-1], 1) is None
@@ -727,8 +697,7 @@ def test_get_leaf_21():
     inner_voice = abjad.Voice("c'8 cs'8 d'8")
     outer_voice = abjad.Voice([inner_voice, abjad.Note("ef'8")])
 
-    assert abjad.lilypond(outer_voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(outer_voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \new Voice
@@ -739,8 +708,7 @@ def test_get_leaf_21():
             }
             ef'8
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(inner_voice[0], 1) is inner_voice[1]
     assert abjad.get.leaf(inner_voice[1], 1) is inner_voice[2]
@@ -759,8 +727,7 @@ def test_get_leaf_22():
     inner_voice = abjad.Voice("cs'8 d'8 ef'8")
     outer_voice = abjad.Voice([abjad.Note("c'8"), inner_voice])
 
-    assert abjad.lilypond(outer_voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(outer_voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -771,8 +738,7 @@ def test_get_leaf_22():
                 ef'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(inner_voice[0], 1) is inner_voice[1]
     assert abjad.get.leaf(inner_voice[1], 1) is inner_voice[2]
@@ -791,8 +757,7 @@ def test_get_leaf_23():
     inner_voice = abjad.Voice("c'8 cs'8 d'8", name="My Voice")
     outer_voice = abjad.Voice([inner_voice, abjad.Note("ef'8")], name="My Voice")
 
-    assert abjad.lilypond(outer_voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(outer_voice) == abjad.string.normalize(r"""
         \context Voice = "My Voice"
         {
             \context Voice = "My Voice"
@@ -803,8 +768,7 @@ def test_get_leaf_23():
             }
             ef'8
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(inner_voice[0], 1) is inner_voice[1]
     assert abjad.get.leaf(inner_voice[1], 1) is inner_voice[2]
@@ -823,8 +787,7 @@ def test_get_leaf_24():
     inner_voice = abjad.Voice("cs'8 d'8 ef'8", name="My Voice")
     outer_voice = abjad.Voice([abjad.Note("c'8"), inner_voice], name="My Voice")
 
-    assert abjad.lilypond(outer_voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(outer_voice) == abjad.string.normalize(r"""
         \context Voice = "My Voice"
         {
             c'8
@@ -835,8 +798,7 @@ def test_get_leaf_24():
                 ef'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(inner_voice[0], 1) is inner_voice[1]
     assert abjad.get.leaf(inner_voice[1], 1) is inner_voice[2]
@@ -855,8 +817,7 @@ def test_get_leaf_25():
     inner_voice = abjad.Voice("c'8 cs'8 d'8", name="Your Voice")
     outer_voice = abjad.Voice([inner_voice, abjad.Note("ef'8")], name="My Voice")
 
-    assert abjad.lilypond(outer_voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(outer_voice) == abjad.string.normalize(r"""
         \context Voice = "My Voice"
         {
             \context Voice = "Your Voice"
@@ -867,8 +828,7 @@ def test_get_leaf_25():
             }
             ef'8
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(inner_voice[0], 1) is inner_voice[1]
     assert abjad.get.leaf(inner_voice[1], 1) is inner_voice[2]
@@ -887,8 +847,7 @@ def test_get_leaf_26():
     voice_2 = abjad.Voice("cs'8 d'8 ef'8", name="Voice 2")
     voice_1 = abjad.Voice([abjad.Note("c'8"), voice_2], name="Voice 1")
 
-    assert abjad.lilypond(voice_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_1) == abjad.string.normalize(r"""
         \context Voice = "Voice 1"
         {
             c'8
@@ -899,8 +858,7 @@ def test_get_leaf_26():
                 ef'8
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.leaf(voice_2[0], 1) is voice_2[1]
     assert abjad.get.leaf(voice_2[1], 1) is voice_2[2]
