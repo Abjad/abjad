@@ -19,8 +19,7 @@ def test_Voice_lilypond_voice_resolution_01():
     voice[2].set_simultaneous(True)
     abjad.override(voice).NoteHead.color = "#red"
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         \with
         {
@@ -44,8 +43,7 @@ def test_Voice_lilypond_voice_resolution_01():
             b'8
             c''8
         }
-        """
-    )
+        """)
 
 
 def test_Voice_lilypond_voice_resolution_02():
@@ -63,8 +61,7 @@ def test_Voice_lilypond_voice_resolution_02():
     voice[2][0].set_name("foo")
     abjad.override(voice).NoteHead.color = "#red"
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \context Voice = "foo"
         \with
         {
@@ -88,8 +85,7 @@ def test_Voice_lilypond_voice_resolution_02():
             b'8
             c''8
         }
-        """
-    )
+        """)
 
     """
     LilyPond colors six notes red and two notes black.
@@ -106,8 +102,7 @@ def test_Voice_lilypond_voice_resolution_03():
     LilyPond colors all other note_heads black.
     """
 
-    container = abjad.Container(
-        r"""
+    container = abjad.Container(r"""
         c'8
         <<
             \context Voice = "alto" {
@@ -130,14 +125,12 @@ def test_Voice_lilypond_voice_resolution_03():
             }
         >>
         e''8
-        """
-    )
+        """)
 
     abjad.override(container[1][1]).NoteHead.color = "#red"
     abjad.override(container[2][1]).NoteHead.color = "#red"
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             c'8
             <<
@@ -174,5 +167,4 @@ def test_Voice_lilypond_voice_resolution_03():
             >>
             e''8
         }
-        """
-    )
+        """)

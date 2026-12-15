@@ -74,16 +74,14 @@ def test_NoteHeadList___setitem___02():
     abjad.tweak(note_head, r"\tweak color #red")
     chord.note_heads()[0] = note_head
 
-    assert abjad.lilypond(chord) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(chord) == abjad.string.normalize(r"""
         <
             \tweak color #red
             ef'
             cs''
             f''
         >4
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(chord)
 
@@ -98,13 +96,11 @@ def test_NoteHeadList_append_01():
     abjad.tweak(note_head, r"\tweak style #'harmonic")
     chord.note_heads().append(note_head)
 
-    assert abjad.lilypond(chord) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(chord) == abjad.string.normalize(r"""
         <
             c'
             d'
             \tweak style #'harmonic
             b'
         >4
-        """
-    )
+        """)

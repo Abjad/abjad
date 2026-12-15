@@ -84,8 +84,7 @@ def test_makers_make_notes_01():
     staff = abjad.Staff(notes)
     string = abjad.lilypond(staff, tags=True)
 
-    assert string == abjad.string.normalize(
-        r"""
+    assert string == abjad.string.normalize(r"""
         \new Staff
         {
               %! note_maker
@@ -95,8 +94,7 @@ def test_makers_make_notes_01():
               %! note_maker
             c'8
         }
-        """
-    )
+        """)
 
 
 def test_makers_make_tuplet_01():
@@ -107,22 +105,19 @@ def test_makers_make_tuplet_01():
     duration, proportion = abjad.Duration(3, 8), (1, 2, 4)
     tuplet = abjad.makers.make_tuplet(duration, proportion)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 7/6
         {
             c'16
             c'8
             c'4
         }
-        """
-    )
+        """)
 
     duration, proportion = abjad.Duration(3, 8), (1, 1, 2, 4)
     tuplet = abjad.makers.make_tuplet(duration, proportion)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 4/3
         {
             c'16
@@ -130,28 +125,24 @@ def test_makers_make_tuplet_01():
             c'8
             c'4
         }
-        """
-    )
+        """)
 
     duration, proportion = abjad.Duration(7, 16), (-2, 3, 7)
     tuplet = abjad.makers.make_tuplet(duration, proportion)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 12/7
         {
             r8
             c'8.
             c'4..
         }
-        """
-    )
+        """)
 
     duration, proportion = abjad.Duration(1, 4), (7, 7, -4, -1)
     tuplet = abjad.makers.make_tuplet(duration, proportion)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 19/16
         {
             c'16..
@@ -159,8 +150,7 @@ def test_makers_make_tuplet_01():
             r16
             r64
         }
-        """
-    )
+        """)
 
 
 def test_makers_make_tuplet_02():
@@ -171,86 +161,74 @@ def test_makers_make_tuplet_02():
     duration, proportion = abjad.Duration(3, 4), (1, 2, 2)
     tuplet = abjad.makers.make_tuplet(duration, proportion)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 5/3
         {
             c'4
             c'2
             c'2
         }
-        """
-    )
+        """)
 
     duration, proportion = abjad.Duration(3, 16), (1, 2, 2)
     tuplet = abjad.makers.make_tuplet(duration, proportion)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 5/3
         {
             c'16
             c'8
             c'8
         }
-        """
-    )
+        """)
 
     duration, proportion = abjad.Duration(3, 8), (1, 2, 2)
     tuplet = abjad.makers.make_tuplet(duration, proportion)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 5/3
         {
             c'8
             c'4
             c'4
         }
-        """
-    )
+        """)
 
     duration, proportion = abjad.Duration(3, 4), (1, 2, 2)
     tuplet = abjad.makers.make_tuplet(duration, proportion)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 5/3
         {
             c'4
             c'2
             c'2
         }
-        """
-    )
+        """)
 
     duration, proportion = abjad.Duration(3, 2), (1, 2, 2)
     tuplet = abjad.makers.make_tuplet(duration, proportion)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 5/3
         {
             c'2
             c'1
             c'1
         }
-        """
-    )
+        """)
 
     duration, proportion = abjad.Duration(3, 1), (1, 2, 2)
     tuplet = abjad.makers.make_tuplet(duration, proportion)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 5/3
         {
             c'1
             c'\breve
             c'\breve
         }
-        """
-    )
+        """)
 
 
 def test_makers_make_tuplet_03():
@@ -261,22 +239,19 @@ def test_makers_make_tuplet_03():
     duration, proportion = abjad.Duration(3, 16), (1, -1, -1)
     tuplet = abjad.makers.make_tuplet(duration, proportion)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 1/1
         {
             c'16
             r16
             r16
         }
-        """
-    )
+        """)
 
     duration, proportion = abjad.Duration(1, 4), (1, 1, -1, -1)
     tuplet = abjad.makers.make_tuplet(duration, proportion)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 1/1
         {
             c'16
@@ -284,14 +259,12 @@ def test_makers_make_tuplet_03():
             r16
             r16
         }
-        """
-    )
+        """)
 
     duration, proportion = abjad.Duration(5, 16), (1, 1, 1, -1, -1)
     tuplet = abjad.makers.make_tuplet(duration, proportion)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 1/1
         {
             c'16
@@ -300,14 +273,12 @@ def test_makers_make_tuplet_03():
             r16
             r16
         }
-        """
-    )
+        """)
 
     duration, proportion = abjad.Duration(3, 8), (1, 1, 1, 1, -1, -1)
     tuplet = abjad.makers.make_tuplet(duration, proportion)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 1/1
         {
             c'16
@@ -317,5 +288,4 @@ def test_makers_make_tuplet_03():
             r16
             r16
         }
-        """
-    )
+        """)

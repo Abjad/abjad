@@ -13,8 +13,7 @@ def test_transpose_from_sounding_pitch_01():
     abjad.attach(instrument, voice[0])
     abjad.iterpitches.transpose_from_sounding_pitch(voice)
     string = abjad.lilypond(staff)
-    assert string == abjad.string.normalize(
-        r"""
+    assert string == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -28,8 +27,7 @@ def test_transpose_from_sounding_pitch_01():
                 a'4
             }
         }
-        """
-    )
+        """)
 
 
 def test_transpose_from_sounding_pitch_02():
@@ -41,8 +39,7 @@ def test_transpose_from_sounding_pitch_02():
     abjad.tweak(staff[0].note_heads()[1], r"\tweak color #red")
     abjad.tweak(staff[1].note_head(), r"\tweak color #blue")
     string = abjad.lilypond(staff)
-    assert string == abjad.string.normalize(
-        r"""
+    assert string == abjad.string.normalize(r"""
         \new Staff
         {
             <
@@ -53,12 +50,10 @@ def test_transpose_from_sounding_pitch_02():
             \tweak color #blue
             e'4
         }
-        """
-    )
+        """)
     abjad.iterpitches.transpose_from_sounding_pitch(staff)
     string = abjad.lilypond(staff)
-    assert string == abjad.string.normalize(
-        r"""
+    assert string == abjad.string.normalize(r"""
         \new Staff
         {
             <
@@ -69,8 +64,7 @@ def test_transpose_from_sounding_pitch_02():
             \tweak color #blue
             e'4
         }
-        """
-    )
+        """)
 
 
 def test_transpose_from_written_pitch_01():
@@ -85,8 +79,7 @@ def test_transpose_from_written_pitch_01():
     abjad.attach(instrument, voice[0])
     abjad.iterpitches.transpose_from_written_pitch(voice)
     string = abjad.lilypond(staff)
-    assert string == abjad.string.normalize(
-        r"""
+    assert string == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -100,8 +93,7 @@ def test_transpose_from_written_pitch_01():
                 c'4
             }
         }
-        """
-    )
+        """)
 
 
 def test_transpose_from_written_pitch_02():
@@ -113,8 +105,7 @@ def test_transpose_from_written_pitch_02():
     abjad.tweak(staff[0].note_heads()[1], r"\tweak color #red")
     abjad.tweak(staff[1].note_head(), r"\tweak color #blue")
     string = abjad.lilypond(staff)
-    assert string == abjad.string.normalize(
-        r"""
+    assert string == abjad.string.normalize(r"""
         \new Staff
         {
             <
@@ -125,12 +116,10 @@ def test_transpose_from_written_pitch_02():
             \tweak color #blue
             e'4
         }
-        """
-    )
+        """)
     abjad.iterpitches.transpose_from_written_pitch(staff)
     string = abjad.lilypond(staff)
-    assert string == abjad.string.normalize(
-        r"""
+    assert string == abjad.string.normalize(r"""
         \new Staff
         {
             <
@@ -141,5 +130,4 @@ def test_transpose_from_written_pitch_02():
             \tweak color #blue
             e'4
         }
-        """
-    )
+        """)

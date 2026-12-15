@@ -59,28 +59,24 @@ def test_Note___copy___04():
     grace_container_1 = abjad.AfterGraceContainer([abjad.Note("d'32")])
     abjad.attach(grace_container_1, note_1)
 
-    assert abjad.lilypond(note_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(note_1) == abjad.string.normalize(r"""
         \afterGrace
         c'4
         {
             d'32
         }
-        """
-    )
+        """)
 
     note_2 = copy.copy(note_1)
     grace_container_2 = abjad.get.after_grace_container(note_2)
 
-    assert abjad.lilypond(note_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(note_2) == abjad.string.normalize(r"""
         \afterGrace
         c'4
         {
             d'32
         }
-        """
-    )
+        """)
 
     assert note_1 is not note_2
     assert grace_container_1 is not grace_container_2
@@ -99,16 +95,14 @@ def test_Note___copy___05():
     abjad.attach(grace, note)
     abjad.override(note).NoteHead.color = "#red"
 
-    assert abjad.lilypond(note) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(note) == abjad.string.normalize(r"""
         \grace {
             d'16
         }
         \once \override NoteHead.color = #red
         c'4
         - \staccato
-        """
-    )
+        """)
 
     new_note = copy.deepcopy(note)
 
@@ -129,8 +123,7 @@ def test_Note___copy___06():
     abjad.attach(grace, note)
     abjad.override(note).NoteHead.color = "#red"
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \grace {
@@ -145,8 +138,7 @@ def test_Note___copy___06():
             f'8
             ]
         }
-        """
-    )
+        """)
 
     new_note = copy.deepcopy(note)
 
@@ -170,13 +162,11 @@ def test_Note___copy___07():
     abjad.tweak(note.note_head(), r"\tweak Accidental.color #red")
     copied_note = copy.copy(note)
     string = abjad.lilypond(copied_note)
-    assert string == abjad.string.normalize(
-        r"""
+    assert string == abjad.string.normalize(r"""
         \tweak Accidental.color #red
         \tweak color #red
         c'4
-        """
-    ), print(string)
+        """), print(string)
 
 
 def test_Note___init___01():

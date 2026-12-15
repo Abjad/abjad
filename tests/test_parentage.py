@@ -71,8 +71,7 @@ def test_Parentage_logical_voice_04():
     the parentage of component.
     """
 
-    voice = abjad.Voice(
-        r"""
+    voice = abjad.Voice(r"""
         c'8
         d'8
         <<
@@ -87,13 +86,11 @@ def test_Parentage_logical_voice_04():
         >>
         b'8
         c''8
-        """
-    )
+        """)
 
     abjad.override(voice).NoteHead.color = "#red"
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         \with
         {
@@ -117,8 +114,7 @@ def test_Parentage_logical_voice_04():
             b'8
             c''8
         }
-        """
-    )
+        """)
 
     signatures = [
         abjad.get.parentage(leaf).logical_voice()
@@ -140,8 +136,7 @@ def test_Parentage_logical_voice_05():
     parentage of component.
     """
 
-    voice = abjad.Voice(
-        r"""
+    voice = abjad.Voice(r"""
         c'8
         d'8
         <<
@@ -156,14 +151,12 @@ def test_Parentage_logical_voice_05():
         >>
         b'8
         c''8
-        """
-    )
+        """)
 
     abjad.override(voice).NoteHead.color = "#red"
     voice.set_name("foo")
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \context Voice = "foo"
         \with
         {
@@ -187,8 +180,7 @@ def test_Parentage_logical_voice_05():
             b'8
             c''8
         }
-        """
-    )
+        """)
 
     signatures = [
         abjad.get.parentage(leaf).logical_voice()
@@ -228,8 +220,7 @@ def test_Parentage_logical_voice_06():
     abjad.beam(leaves[:2])
     abjad.beam(leaves[2:])
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             \context Staff = "staff1"
             {
@@ -252,8 +243,7 @@ def test_Parentage_logical_voice_06():
                 }
             }
         }
-        """
-    )
+        """)
 
     signatures = [abjad.get.parentage(leaf).logical_voice() for leaf in leaves]
 
@@ -270,8 +260,7 @@ def test_Parentage_logical_voice_07():
     parentage of component.
     """
 
-    container = abjad.Container(
-        r"""
+    container = abjad.Container(r"""
         c'8
         <<
             \context Voice = "alto" {
@@ -290,14 +279,12 @@ def test_Parentage_logical_voice_07():
             }
         }
         a'8
-        """
-    )
+        """)
 
     abjad.override(container[1][1]).NoteHead.color = "#red"
     abjad.override(container[2][1]).NoteHead.color = "#red"
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             c'8
             <<
@@ -330,8 +317,7 @@ def test_Parentage_logical_voice_07():
             }
             a'8
         }
-        """
-    )
+        """)
 
     signatures = [
         abjad.get.parentage(leaf).logical_voice()
@@ -387,8 +373,7 @@ def test_Parentage_logical_voice_10():
     Measure and leaves must carry same logical voice signature.
     """
 
-    staff = abjad.Staff(
-        r"""
+    staff = abjad.Staff(r"""
         {
             \time 2/8
             c'8
@@ -396,12 +381,10 @@ def test_Parentage_logical_voice_10():
         }
         e'8
         f'8
-        """
-    )
+        """)
     abjad.Score([staff], name="Score")
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             {
@@ -412,8 +395,7 @@ def test_Parentage_logical_voice_10():
             e'8
             f'8
         }
-        """
-    )
+        """)
 
     assert (
         abjad.get.parentage(staff[0]).logical_voice()
@@ -439,8 +421,7 @@ def test_Parentage_logical_voice_11():
     container[0].set_name("staff")
     container[1].set_name("staff")
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             \context Staff = "staff"
             {
@@ -453,8 +434,7 @@ def test_Parentage_logical_voice_11():
                 c'8
             }
         }
-        """
-    )
+        """)
 
     leaves = abjad.select.leaves(container)
     assert (

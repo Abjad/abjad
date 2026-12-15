@@ -9,8 +9,7 @@ def test_mutate__set_leaf_duration_01():
     voice = abjad.Voice("c'8 d'8 e'8 f'8")
     abjad.beam(voice[:2])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -20,13 +19,11 @@ def test_mutate__set_leaf_duration_01():
             e'8
             f'8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     abjad.mutate._set_leaf_duration(voice[1], abjad.Duration(5, 32))
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -38,8 +35,7 @@ def test_mutate__set_leaf_duration_01():
             e'8
             f'8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -54,8 +50,7 @@ def test_mutate__set_leaf_duration_02():
     abjad.tie(voice[:2])
     abjad.beam(voice[:2])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -66,13 +61,11 @@ def test_mutate__set_leaf_duration_02():
             c'8
             c'8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     abjad.mutate._set_leaf_duration(voice[1], abjad.Duration(5, 32))
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -85,8 +78,7 @@ def test_mutate__set_leaf_duration_02():
             c'8
             c'8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -100,8 +92,7 @@ def test_mutate__set_leaf_duration_03():
     voice = abjad.Voice("c'8 d'8 e'8 f'8")
     abjad.beam(voice[:2])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -111,13 +102,11 @@ def test_mutate__set_leaf_duration_03():
             e'8
             f'8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     abjad.mutate._set_leaf_duration(voice[1], abjad.Duration(3, 16))
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -127,8 +116,7 @@ def test_mutate__set_leaf_duration_03():
             e'8
             f'8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -142,8 +130,7 @@ def test_mutate__set_leaf_duration_04():
     voice = abjad.Voice("c'8 d'8 e'8 f'8")
     abjad.beam(voice[:2])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -153,14 +140,12 @@ def test_mutate__set_leaf_duration_04():
             e'8
             f'8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     abjad.mutate._set_leaf_duration(voice[1], abjad.Duration(5, 48))
     abjad.makers.tweak_tuplet_bracket_edge_height(voice)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -176,8 +161,7 @@ def test_mutate__set_leaf_duration_04():
             e'8
             f'8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -191,8 +175,7 @@ def test_mutate__set_leaf_duration_05():
     voice = abjad.Voice("c'8 d'8 e'8 f'8")
     abjad.beam(voice[:2])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -202,14 +185,12 @@ def test_mutate__set_leaf_duration_05():
             e'8
             f'8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     abjad.mutate._set_leaf_duration(voice[1], abjad.Duration(1, 12))
     abjad.makers.tweak_tuplet_bracket_edge_height(voice)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -223,8 +204,7 @@ def test_mutate__set_leaf_duration_05():
             e'8
             f'8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -322,8 +302,7 @@ def test_mutate__set_leaf_duration_11():
     voice = abjad.Voice("c'8 r8 e'8 f'8")
     abjad.beam(voice[:3])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -333,13 +312,11 @@ def test_mutate__set_leaf_duration_11():
             ]
             f'8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     abjad.mutate._set_leaf_duration(voice[1], abjad.Duration(5, 32))
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -350,8 +327,7 @@ def test_mutate__set_leaf_duration_11():
             ]
             f'8
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -370,8 +346,7 @@ def test_mutate__split_container_by_duration_01():
     abjad.beam(leaves[-2:])
     abjad.slur(leaves)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -389,13 +364,11 @@ def test_mutate__split_container_by_duration_01():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     abjad.mutate._split_container_by_duration(voice[0], abjad.Duration(1, 32))
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -417,8 +390,7 @@ def test_mutate__split_container_by_duration_01():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -436,8 +408,7 @@ def test_mutate__split_container_by_duration_02():
     abjad.beam(leaves[-2:])
     abjad.slur(leaves)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -455,14 +426,12 @@ def test_mutate__split_container_by_duration_02():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     abjad.mutate._split_container_by_duration(voice[0], abjad.Duration(1, 5))
     abjad.makers.tweak_tuplet_bracket_edge_height(voice)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -492,8 +461,7 @@ def test_mutate__split_container_by_duration_02():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -507,8 +475,7 @@ def test_mutate__split_leaf_by_durations_01():
 
     staff = abjad.Staff("c'8 [ d'8 e'8 ]")
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -517,13 +484,11 @@ def test_mutate__split_leaf_by_durations_01():
             e'8
             ]
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     abjad.mutate._split_leaf_by_durations(staff[1], [abjad.Duration(1, 32)])
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -534,8 +499,7 @@ def test_mutate__split_leaf_by_durations_01():
             e'8
             ]
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
 
@@ -555,8 +519,7 @@ def test_mutate__split_leaf_by_durations_02():
     leaf = abjad.get.leaf(voice, 0)
     abjad.mutate._split_leaf_by_durations(leaf, [abjad.Duration(1, 20)])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \tuplet 3/2
@@ -573,8 +536,7 @@ def test_mutate__split_leaf_by_durations_02():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -625,8 +587,7 @@ def test_mutate__split_leaf_by_durations_06():
     )
 
     assert all(isinstance(_, abjad.Note) for _ in new_leaves)
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -635,8 +596,7 @@ def test_mutate__split_leaf_by_durations_06():
             ~
             c'16.
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
 
@@ -653,8 +613,7 @@ def test_mutate__split_leaf_by_durations_07():
     new_leaves = abjad.mutate._split_leaf_by_durations(note, [abjad.Duration(1, 8)])
     staff = abjad.Staff(new_leaves)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -665,8 +624,7 @@ def test_mutate__split_leaf_by_durations_07():
                 c'32
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.get.after_grace_container(new_leaves[0]) is None
     assert len(abjad.get.after_grace_container(new_leaves[1])) == 1
@@ -685,8 +643,7 @@ def test_mutate__split_leaf_by_durations_08():
     new_leaves = abjad.mutate._split_leaf_by_durations(note, [abjad.Duration(5, 32)])
     staff = abjad.Staff(new_leaves)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'8
@@ -699,8 +656,7 @@ def test_mutate__split_leaf_by_durations_08():
                 c'32
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     abjad.wf.is_wellformed(staff)
 
@@ -717,8 +673,7 @@ def test_mutate__split_leaf_by_durations_09():
     new_leaves = abjad.mutate._split_leaf_by_durations(note, [abjad.Duration(1, 16)])
     staff = abjad.Staff(new_leaves)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \grace {
@@ -728,8 +683,7 @@ def test_mutate__split_leaf_by_durations_09():
             ~
             c'8.
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     abjad.wf.is_wellformed(staff)
 
@@ -748,8 +702,7 @@ def test_mutate__split_leaf_by_durations_10():
     abjad.beam(leaves[-2:])
     abjad.slur(leaves)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -767,13 +720,11 @@ def test_mutate__split_leaf_by_durations_10():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     abjad.mutate._split_leaf_by_durations(leaves[0], [abjad.Duration(1, 32)])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -793,8 +744,7 @@ def test_mutate__split_leaf_by_durations_10():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -812,8 +762,7 @@ def test_mutate_split_01():
     abjad.beam(leaves[-2:])
     abjad.slur(leaves)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -831,14 +780,12 @@ def test_mutate_split_01():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     notes = voice[0][1:2]
     result = abjad.mutate.split(notes, [abjad.Duration(3, 64)], cyclic=True)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -860,8 +807,7 @@ def test_mutate_split_01():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
     assert len(result) == 3
@@ -883,8 +829,7 @@ def test_mutate_split_02():
     abjad.beam(leaves[-2:])
     abjad.slur(leaves)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -907,13 +852,11 @@ def test_mutate_split_02():
                 }
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     result = abjad.mutate.split(leaves, [abjad.Duration(3, 32)], cyclic=True)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -944,8 +887,7 @@ def test_mutate_split_02():
                 }
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
     assert len(result) == 6
@@ -967,8 +909,7 @@ def test_mutate_split_03():
     abjad.beam(leaves[-2:])
     abjad.slur(leaves)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -991,14 +932,12 @@ def test_mutate_split_03():
                 }
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     notes = voice[0][1:]
     result = abjad.mutate.split(notes, [abjad.Duration(1, 32)], cyclic=True)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -1027,8 +966,7 @@ def test_mutate_split_03():
                 }
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
     assert len(result) == 4
@@ -1050,8 +988,7 @@ def test_mutate_split_04():
     abjad.beam(leaves[-2:])
     abjad.slur(leaves)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -1074,13 +1011,11 @@ def test_mutate_split_04():
                 }
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     result = abjad.mutate.split(leaves, [abjad.Duration(1, 16)], cyclic=True)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -1111,8 +1046,7 @@ def test_mutate_split_04():
                 }
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
     assert len(result) == 8
@@ -1134,8 +1068,7 @@ def test_mutate_split_05():
     abjad.beam(leaves[-2:])
     abjad.slur(leaves)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -1158,14 +1091,12 @@ def test_mutate_split_05():
                 }
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     measures = voice[:1]
     result = abjad.mutate.split(measures, [abjad.Duration(1, 16)], cyclic=True)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -1198,8 +1129,7 @@ def test_mutate_split_05():
                 }
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
     assert len(result) == 4
@@ -1221,8 +1151,7 @@ def test_mutate_split_06():
     abjad.beam(leaves[-2:])
     abjad.slur(leaves)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -1245,14 +1174,12 @@ def test_mutate_split_06():
                 }
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     measures = voice[:]
     result = abjad.mutate.split(measures, [abjad.Duration(3, 32)], cyclic=True)
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -1293,8 +1220,7 @@ def test_mutate_split_06():
                 }
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
     assert len(result) == 6
@@ -1315,8 +1241,7 @@ def test_mutate_split_07():
     abjad.mutate.split(tuplets, [abjad.Duration(1, 12)])
     abjad.makers.tweak_tuplet_bracket_edge_height(voice)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \tuplet 3/2
@@ -1339,8 +1264,7 @@ def test_mutate_split_07():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1359,8 +1283,7 @@ def test_mutate_split_08():
     measures = voice[1:2]
     abjad.mutate.split(measures, [abjad.Duration(1, 8)])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -1378,8 +1301,7 @@ def test_mutate_split_08():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1398,27 +1320,23 @@ def test_mutate_split_09():
     voice_1 = result[0][0]
     voice_2 = result[1][0]
 
-    assert abjad.lilypond(voice_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_1) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
             d'8
         }
-        """
-    ), print(abjad.lilypond(voice_1))
+        """), print(abjad.lilypond(voice_1))
 
     assert abjad.wf.is_wellformed(voice_1)
 
-    assert abjad.lilypond(voice_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_2) == abjad.string.normalize(r"""
         \new Voice
         {
             e'8
             f'8
         }
-        """
-    ), print(abjad.lilypond(voice_2))
+        """), print(abjad.lilypond(voice_2))
 
     assert abjad.wf.is_wellformed(voice_2)
 
@@ -1436,36 +1354,29 @@ def test_mutate_split_10():
     left = result[0][0]
     right = result[1][0]
 
-    assert abjad.lilypond(left) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(left) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
             d'8
         }
-        """
-    ), print(abjad.lilypond(left))
+        """), print(abjad.lilypond(left))
 
-    assert abjad.lilypond(right) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(right) == abjad.string.normalize(r"""
         \new Voice
         {
             e'8
             f'8
         }
-        """
-    ), print(abjad.lilypond(right))
+        """), print(abjad.lilypond(right))
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -1479,8 +1390,7 @@ def test_mutate_split_10():
                 f'8
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
 
@@ -1500,8 +1410,7 @@ def test_mutate_split_11():
     left = result[0][0]
     right = result[1][0]
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -1515,38 +1424,30 @@ def test_mutate_split_11():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
-    assert abjad.lilypond(left) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(left) == abjad.string.normalize(r"""
         {
             c'8
             [
             d'8
         }
-        """
-    ), print(abjad.lilypond(left))
+        """), print(abjad.lilypond(left))
 
-    assert abjad.lilypond(right) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(right) == abjad.string.normalize(r"""
         {
             e'8
             f'8
             ]
         }
-        """
-    ), print(abjad.lilypond(right))
+        """), print(abjad.lilypond(right))
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
         }
-        """
-    ), print(abjad.lilypond(container))
+        """), print(abjad.lilypond(container))
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -1560,8 +1461,7 @@ def test_mutate_split_11():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1582,8 +1482,7 @@ def test_mutate_split_12():
     left = result[0][0]
     right = result[1][0]
 
-    assert abjad.lilypond(left) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(left) == abjad.string.normalize(r"""
         \tweak edge-height #'(0.7 . 0)
         \tuplet 5/4
         {
@@ -1591,11 +1490,9 @@ def test_mutate_split_12():
             [
             c'8
         }
-        """
-    ), print(abjad.lilypond(left))
+        """), print(abjad.lilypond(left))
 
-    assert abjad.lilypond(right) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(right) == abjad.string.normalize(r"""
         \tweak edge-height #'(0.7 . 0)
         \tuplet 5/4
         {
@@ -1604,19 +1501,15 @@ def test_mutate_split_12():
             c'8
             ]
         }
-        """
-    ), print(abjad.lilypond(right))
+        """), print(abjad.lilypond(right))
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \tuplet 5/4
         {
         }
-        """
-    ), print(abjad.lilypond(tuplet))
+        """), print(abjad.lilypond(tuplet))
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \tweak edge-height #'(0.7 . 0)
@@ -1635,11 +1528,9 @@ def test_mutate_split_12():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -1661,8 +1552,7 @@ def test_mutate_split_12():
                 }
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
 
@@ -1677,8 +1567,7 @@ def test_mutate_split_13():
     abjad.beam(leaves)
     abjad.slur(leaves)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -1696,14 +1585,12 @@ def test_mutate_split_13():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     note = voice[0]
     abjad.mutate.split(note, [abjad.Duration(1, 8), abjad.Duration(3, 8)], cyclic=True)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -1727,8 +1614,7 @@ def test_mutate_split_13():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1743,8 +1629,7 @@ def test_mutate_split_14():
     abjad.beam(leaves)
     abjad.slur(leaves)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -1758,14 +1643,12 @@ def test_mutate_split_14():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     container = voice[0]
     abjad.mutate.split(container, [abjad.Duration(1, 8)], cyclic=True)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             {
@@ -1785,8 +1668,7 @@ def test_mutate_split_14():
                 ]
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -1801,8 +1683,7 @@ def test_mutate_split_15():
     notes = staff[:1]
     abjad.mutate.split(notes, [abjad.Duration(5, 24)])
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \tuplet 3/2
@@ -1814,7 +1695,6 @@ def test_mutate_split_15():
                 c'16
             }
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.wf.is_wellformed(staff)
