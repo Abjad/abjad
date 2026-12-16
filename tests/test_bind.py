@@ -20,8 +20,7 @@ def test_bind_01():
     abjad.attach(mark, leaf)
     score[:] = []
     string = abjad.lilypond(staff)
-    assert string == abjad.string.normalize(
-        r"""
+    assert string == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -30,8 +29,7 @@ def test_bind_01():
                 c'4
             }
         }
-        """
-    )
+        """)
 
 
 def test_bind_02():

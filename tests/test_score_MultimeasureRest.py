@@ -32,8 +32,7 @@ def test_MultimeasureRest___init___02():
     staff = abjad.Staff(r"\time 3/8 R1 * 3/8")
     score = abjad.Score([staff], name="Score")
 
-    assert abjad.lilypond(score) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(score) == abjad.string.normalize(r"""
         \context Score = "Score"
         <<
             \new Staff
@@ -42,8 +41,7 @@ def test_MultimeasureRest___init___02():
                 R1 * 3/8
             }
         >>
-        """
-    )
+        """)
     assert abjad.wf.is_wellformed(score)
 
 
@@ -54,9 +52,7 @@ def test_MultimeasureRest___init___03():
 
     rest = abjad.MultimeasureRest("R1", tag=abjad.Tag("GLOBAL_MULTIMEASURE_REST"))
 
-    assert abjad.lilypond(rest, keep_tags=True) == abjad.string.normalize(
-        """
+    assert abjad.lilypond(rest, keep_tags=True) == abjad.string.normalize("""
           %! GLOBAL_MULTIMEASURE_REST
         R1
-        """
-    )
+        """)

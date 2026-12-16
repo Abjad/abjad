@@ -368,13 +368,11 @@ class thumbnail_block(
 
 
 def visit_thumbnail_block_html(self, node):
-    template = uqbar.strings.normalize(
-        """
+    template = uqbar.strings.normalize("""
         <a data-lightbox="{group}" href="{target_path}" title="{title}" data-title="{title}" class="{cls}">
             <img src="{thumbnail_path}" alt="{alt}"/>
         </a>
-        """
-    )
+        """)
     title = node["title"]
     classes = " ".join(node["classes"])
     group = "group-{}".format(node["group"] if node["group"] else node["uri"])
@@ -536,20 +534,16 @@ class LilyPondExtension(Extension):
 
 table_row_open_template = '<div class="table-row">'
 table_row_close_template = "</div>"
-basic_image_template = uqbar.strings.normalize(
-    """
+basic_image_template = uqbar.strings.normalize("""
     <div class="uqbar-book">
         <a href="{source_path}"><img src="{relative_path}"/></a>
     </div>
-    """
-)
-thumbnail_template = uqbar.strings.normalize(
-    """
+    """)
+thumbnail_template = uqbar.strings.normalize("""
     <a data-lightbox="{group}" href="{fullsize_path}" title="{title}" data-title="{title}" class="{cls}">
         <img src="{thumbnail_path}" alt="{alt}"/>
     </a>
-    """
-)
+    """)
 
 
 def embed_images(self, node, output_directory, render_prefix, source_path):

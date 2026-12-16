@@ -12,8 +12,7 @@ def test_RhythmTreeContainer___call___01():
     result = rtc(abjad.Duration(1, 4))
     assert isinstance(result, list)
     assert len(result) == 1
-    assert abjad.lilypond(result[0]) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(result[0]) == abjad.string.normalize(r"""
         \tuplet 5/4
         {
             c'16
@@ -25,8 +24,7 @@ def test_RhythmTreeContainer___call___01():
             }
             c'8
         }
-        """
-    )
+        """)
 
 
 def test_RhythmTreeContainer___call___02():
@@ -34,8 +32,7 @@ def test_RhythmTreeContainer___call___02():
     rtc = abjad.rhythmtrees.RhythmTreeParser()(rtm)[0]
     components = rtc(abjad.Duration(1, 4))
     staff = abjad.Staff(components)
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \tuplet 1/1
@@ -51,8 +48,7 @@ def test_RhythmTreeContainer___call___02():
                 c'16
             }
         }
-        """
-    ), print(staff)
+        """), print(staff)
 
 
 def test_RhythmTreeContainer___contains___01():
@@ -401,8 +397,7 @@ def test_RhythmTreeNode___call___02():
     result = rtc(abjad.Duration(1, 4))
     assert isinstance(result, list)
     assert len(result) == 1
-    assert abjad.lilypond(result[0]) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(result[0]) == abjad.string.normalize(r"""
         \tuplet 5/4
         {
             c'16
@@ -414,8 +409,7 @@ def test_RhythmTreeNode___call___02():
             }
             c'8
         }
-        """
-    )
+        """)
 
 
 def test_RhythmTreeNode___call___03():
@@ -423,8 +417,7 @@ def test_RhythmTreeNode___call___03():
     rtc = abjad.rhythmtrees.RhythmTreeParser()(rtm)[0]
     components = rtc(abjad.Duration(1, 4))
     staff = abjad.Staff(components)
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \tuplet 5/4
@@ -443,8 +436,7 @@ def test_RhythmTreeNode___call___03():
                 c'8
             }
         }
-        """
-    )
+        """)
 
 
 def test_RhythmTreeNode_depth_01():

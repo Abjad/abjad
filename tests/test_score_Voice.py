@@ -17,8 +17,7 @@ def test_Voice___copy___01():
     abjad.setting(voice_1).tupletFullLength = True
     voice_2 = copy.copy(voice_1)
 
-    assert abjad.lilypond(voice_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice_2) == abjad.string.normalize(r"""
         \context Voice = "SopranoVoice"
         \with
         {
@@ -29,8 +28,7 @@ def test_Voice___copy___01():
         }
         {
         }
-        """
-    )
+        """)
 
 
 def test_Voice___delitem___01():
@@ -38,8 +36,7 @@ def test_Voice___delitem___01():
     Deletes container from voice.
     """
 
-    voice = abjad.Voice(
-        r"""
+    voice = abjad.Voice(r"""
         c'8
         [
         \glissando
@@ -50,11 +47,9 @@ def test_Voice___delitem___01():
             \glissando
         }
         f'8 ]
-        """
-    )
+        """)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -69,14 +64,12 @@ def test_Voice___delitem___01():
             f'8
             ]
         }
-        """
-    )
+        """)
 
     container = voice[1]
     del voice[1:2]
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -85,8 +78,7 @@ def test_Voice___delitem___01():
             f'8
             ]
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(voice)
     assert abjad.wf.is_wellformed(container)
@@ -127,8 +119,7 @@ def test_Voice_tag_01():
 
     voice = abjad.Voice("c'4 d'4 e'4 f'4", tag=abjad.Tag("RED"))
 
-    assert abjad.lilypond(voice, keep_tags=True) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice, keep_tags=True) == abjad.string.normalize(r"""
           %! RED
         \new Voice
           %! RED
@@ -139,5 +130,4 @@ def test_Voice_tag_01():
             f'4
           %! RED
         }
-        """
-    )
+        """)

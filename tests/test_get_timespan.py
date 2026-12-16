@@ -336,8 +336,7 @@ def test_get_timespan_26():
     mark = abjad.MetronomeMark(abjad.Duration(1, 8), 48)
     abjad.attach(mark, staff[0], context="Staff")
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \tempo 8=48
@@ -346,8 +345,7 @@ def test_get_timespan_26():
             e'8
             f'8
         }
-        """
-    )
+        """)
 
     start_offset = abjad.get.timespan(staff[0], in_seconds=True).start_offset
     assert start_offset == abjad.duration.offset(0)
@@ -358,8 +356,7 @@ def test_get_timespan_26():
 def test_Tuplet_timespan_01():
     staff = abjad.Staff(r"c'4 d'4 \tuplet 3/2 { e'4 f'4 g'4 }")
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             c'4
@@ -371,8 +368,7 @@ def test_Tuplet_timespan_01():
                 g'4
             }
         }
-        """
-    )
+        """)
 
     assert abjad.get.timespan(staff) == abjad.Timespan(
         abjad.duration.offset(0), abjad.duration.offset(1)
@@ -395,8 +391,7 @@ def test_Tuplet_timespan_02():
     mark = abjad.MetronomeMark(abjad.Duration(1, 4), 60)
     abjad.attach(mark, leaves[0])
 
-    assert abjad.lilypond(score) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(score) == abjad.string.normalize(r"""
         \new Score
         <<
             \new Staff
@@ -412,8 +407,7 @@ def test_Tuplet_timespan_02():
                 }
             }
         >>
-        """
-    )
+        """)
 
     assert abjad.get.timespan(staff, in_seconds=True) == abjad.Timespan(
         abjad.duration.offset(0), abjad.duration.offset(4)

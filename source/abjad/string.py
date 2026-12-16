@@ -408,7 +408,7 @@ def sort_roman(strings: list[str]) -> list[str]:
     """
     lists = []
     for string in strings:
-        list_ = []
+        list_: list[int | str] = []
         for word in delimit_words(string):
             try:
                 number = roman.fromRoman(word)

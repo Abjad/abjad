@@ -17,8 +17,7 @@ def test_Staff___copy___01():
 
     staff_2 = copy.copy(staff_1)
 
-    assert abjad.lilypond(staff_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff_2) == abjad.string.normalize(r"""
         \new Staff
         \with
         {
@@ -27,8 +26,7 @@ def test_Staff___copy___01():
         }
         {
         }
-        """
-    )
+        """)
 
 
 def test_Staff___delitem___01():
@@ -556,8 +554,7 @@ def test_Staff_engraver_consists_01():
     staff.consists_commands().append("Instrument_name_engraver")
 
     assert abjad.wf.is_wellformed(staff)
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         \with
         {
@@ -570,8 +567,7 @@ def test_Staff_engraver_consists_01():
             e'8
             f'8
         }
-        """
-    )
+        """)
 
 
 def test_Staff_engraver_removals_01():
@@ -579,8 +575,7 @@ def test_Staff_engraver_removals_01():
     staff.remove_commands().append("Time_signature_engraver")
     staff.remove_commands().append("Bar_number_engraver")
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         \with
         {
@@ -593,7 +588,6 @@ def test_Staff_engraver_removals_01():
             e'8
             f'8
         }
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(staff)

@@ -15,8 +15,7 @@ def test_AfterGraceContainer_01():
     stop_trill_span = abjad.StopTrillSpan()
     abjad.attach(stop_trill_span, voice[-1])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \afterGrace
@@ -29,5 +28,4 @@ def test_AfterGraceContainer_01():
             r4
             \stopTrillSpan
         }
-        """
-    )
+        """)

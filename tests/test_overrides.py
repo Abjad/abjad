@@ -6,8 +6,7 @@ def test_Tuplet_grob_override_01():
     abjad.override(tuplet).Glissando.thickness = 3
     abjad.makers.tweak_tuplet_bracket_edge_height(tuplet)
 
-    assert abjad.lilypond(tuplet) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet) == abjad.string.normalize(r"""
         \override Glissando.thickness = 3
         \tweak edge-height #'(0.7 . 0)
         \tuplet 3/2
@@ -18,8 +17,7 @@ def test_Tuplet_grob_override_01():
             f'8
         }
         \revert Glissando.thickness
-        """
-    )
+        """)
 
 
 def test_Container_grob_override_01():
@@ -30,8 +28,7 @@ def test_Container_grob_override_01():
     container = abjad.Container("c'8 d'8 e'8 f'8")
     abjad.override(container).Glissando.thickness = 3
 
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         {
             \override Glissando.thickness = 3
             c'8
@@ -40,8 +37,7 @@ def test_Container_grob_override_01():
             f'8
             \revert Glissando.thickness
         }
-        """
-    )
+        """)
 
 
 def test_setting_01():
@@ -55,8 +51,7 @@ def test_setting_01():
     score = abjad.Score([staff])
     abjad.setting(score).tempoWholesPerMinute = r"\musicLength 1*24"
 
-    assert abjad.lilypond(score) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(score) == abjad.string.normalize(r"""
         \new Score
         \with
         {
@@ -71,8 +66,7 @@ def test_setting_01():
                 f'8
             }
         >>
-        """
-    )
+        """)
 
 
 def test_setting_02():
@@ -87,8 +81,7 @@ def test_setting_02():
     leaves = abjad.select.leaves(score)
     abjad.setting(leaves[1]).Score.tempoWholesPerMinute = r"\musicLength 1*24"
 
-    assert abjad.lilypond(score) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(score) == abjad.string.normalize(r"""
         \new Score
         <<
             \new Staff
@@ -100,5 +93,4 @@ def test_setting_02():
                 f'8
             }
         >>
-        """
-    )
+        """)

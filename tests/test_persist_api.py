@@ -1,5 +1,6 @@
-import abjad
 import pytest
+
+import abjad
 
 
 def _score_file(*, tagged=False):

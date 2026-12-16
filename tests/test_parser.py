@@ -30,16 +30,14 @@ def test_LilyPondParser__containers__Tuplet_01():
     notes = abjad.makers.make_notes(pitches, [abjad.Duration(1, 8)])
     target = abjad.Tuplet("3:2", notes)
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \tuplet 3/2
         {
             c'8
             d'8
             e'8
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -51,8 +49,7 @@ def test_LilyPondParser__containers__nesting_01():
         [abjad.Container([]), abjad.Container([abjad.Container([])])]
     )
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             {
             }
@@ -61,8 +58,7 @@ def test_LilyPondParser__containers__nesting_01():
                 }
             }
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -88,8 +84,7 @@ def test_LilyPondParser__contexts__PianoStaff_01():
     )
     target.set_lilypond_type("PianoStaff")
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new PianoStaff
         <<
             \new Staff
@@ -109,8 +104,7 @@ def test_LilyPondParser__contexts__PianoStaff_01():
                 g'8
             }
         >>
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -120,13 +114,11 @@ def test_LilyPondParser__contexts__PianoStaff_01():
 def test_LilyPondParser__contexts__Score_01():
     target = abjad.Score()
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Score
         <<
         >>
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -136,13 +128,11 @@ def test_LilyPondParser__contexts__Score_01():
 def test_LilyPondParser__contexts__Staff_01():
     target = abjad.Staff([])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Staff
         {
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -159,8 +149,7 @@ def test_LilyPondParser__contexts__Staff_02():
     voice = abjad.Voice(abjad.makers.make_notes(pitches, [duration]))
     target.append(voice)
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Staff
         <<
             \new Voice
@@ -186,8 +175,7 @@ def test_LilyPondParser__contexts__Staff_02():
                 c''8
             }
         >>
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -197,13 +185,11 @@ def test_LilyPondParser__contexts__Staff_02():
 def test_LilyPondParser__contexts__StaffGroup_01():
     target = abjad.StaffGroup([])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new StaffGroup
         <<
         >>
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -213,13 +199,11 @@ def test_LilyPondParser__contexts__StaffGroup_01():
 def test_LilyPondParser__contexts__Voice_01():
     target = abjad.Voice([])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -233,8 +217,7 @@ def test_LilyPondParser__contexts__context_ids_01():
     target = abjad.Staff(notes)
     target.set_name("foo")
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \context Staff = "foo"
         {
             c'8
@@ -243,8 +226,7 @@ def test_LilyPondParser__contexts__context_ids_01():
             f'8
             g'8
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -275,8 +257,7 @@ def test_LilyPondParser__functions__grace_01():
 
     abjad.attach(grace, target[2])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             c'4
             d'4
@@ -286,8 +267,7 @@ def test_LilyPondParser__functions__grace_01():
             }
             e'2
         }
-        """
-    )
+        """)
 
     string = r"{ c'4 d'4 \grace { g''16 fs''16} e'2 }"
     parser = abjad.parser.LilyPondParser()
@@ -300,15 +280,13 @@ def test_LilyPondParser__functions__language_01():
         [abjad.Note("cs'8"), abjad.Note("ds'8"), abjad.Note("ff'8")]
     )
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             cs'8
             ds'8
             ff'8
         }
-        """
-    )
+        """)
 
     string = r"\language nederlands { cis'8 dis'8 fes'8 }"
     parser = abjad.parser.LilyPondParser()
@@ -322,8 +300,7 @@ def test_LilyPondParser__functions__relative_01():
     notes = abjad.makers.make_notes(pitches, [duration])
     target = abjad.Container(notes)
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             d'4
             f'4
@@ -334,8 +311,7 @@ def test_LilyPondParser__functions__relative_01():
             f'4
             d'4
         }
-        """
-    )
+        """)
 
     string = r"\relative c' { d f a g c b f d }"
     parser = abjad.parser.LilyPondParser()
@@ -349,8 +325,7 @@ def test_LilyPondParser__functions__relative_02():
     notes = abjad.makers.make_notes(pitches, [duration])
     target = abjad.Container(notes)
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             b'4
             c''4
@@ -365,8 +340,7 @@ def test_LilyPondParser__functions__relative_02():
             b'4
             f'4
         }
-        """
-    )
+        """)
 
     string = r"\relative c'' { b c b d b e b a b g b f }"
     parser = abjad.parser.LilyPondParser()
@@ -380,8 +354,7 @@ def test_LilyPondParser__functions__relative_03():
     notes = abjad.makers.make_notes(pitches, [duration])
     target = abjad.Container(notes)
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             a'4
             a4
@@ -392,8 +365,7 @@ def test_LilyPondParser__functions__relative_03():
             a'4
             f''4
         }
-        """
-    )
+        """)
 
     string = r"\relative c'' { a a, c' f, g g'' a,, f' }"
     parser = abjad.parser.LilyPondParser()
@@ -413,8 +385,7 @@ def test_LilyPondParser__functions__relative_04():
     leaves = abjad.makers.make_leaves(pitch_lists, [abjad.Duration(1)])
     target = abjad.Container(leaves)
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             <a' c'' e''>1
             <f' a' c''>1
@@ -422,8 +393,7 @@ def test_LilyPondParser__functions__relative_04():
             <f'' a'' c'''>1
             <b b' e''>1
         }
-        """
-    )
+        """)
 
     string = r"""\relative c'' { <a c e>1 <f a c> <a c e> <f' a c> <b, e b,> }"""
     parser = abjad.parser.LilyPondParser()
@@ -437,8 +407,7 @@ def test_LilyPondParser__functions__relative_05():
     leaves = abjad.makers.make_leaves(pitch_lists, [abjad.Duration(1, 4)])
     target = abjad.Container(leaves)
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             c4
             f4
@@ -449,8 +418,7 @@ def test_LilyPondParser__functions__relative_05():
             g''4
             c'''4
         }
-        """
-    )
+        """)
 
     string = r"""\relative c { c f b e a d g c }"""
     parser = abjad.parser.LilyPondParser()
@@ -489,8 +457,7 @@ def test_LilyPondParser__functions__relative_06():
         ]
     )
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             c'4
             d'4
@@ -503,8 +470,7 @@ def test_LilyPondParser__functions__relative_06():
                 f''4
             }
         }
-        """
-    )
+        """)
 
     string = r"""\relative c' { c d e f \relative c'' { c d e f } }"""
     parser = abjad.parser.LilyPondParser()
@@ -545,8 +511,7 @@ def test_LilyPondParser__functions__relative_07():
         ]
     )
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             d'4
             e'4
@@ -559,8 +524,7 @@ def test_LilyPondParser__functions__relative_07():
                 }
             }
         }
-        """
-    )
+        """)
 
     string = r"""\relative c' { d e \transpose f g { d e \relative c' { d e } } }"""
     parser = abjad.parser.LilyPondParser()
@@ -588,16 +552,14 @@ def test_LilyPondParser__functions__relative_08():
         ]
     )
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             c'4
             <c' e' g'>4
             <c'' e'' g'''>4
             <e c' g''>4
         }
-        """
-    )
+        """)
 
     string = r"""\relative c' { c <c e g> <c' e g'> <c, e, g''> }"""
     parser = abjad.parser.LilyPondParser()
@@ -613,8 +575,7 @@ def test_LilyPondParser__functions__relative_09():
     notes = abjad.makers.make_notes(pitches, [duration])
     target = abjad.Container(notes)
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             c''2
             fs''2
@@ -625,8 +586,7 @@ def test_LilyPondParser__functions__relative_09():
             b'2
             fff'2
         }
-        """
-    )
+        """)
 
     string = r"""\relative c'' { c2 fs c2 gf b2 ess b2 fff }"""
     parser = abjad.parser.LilyPondParser()
@@ -641,8 +601,7 @@ def test_LilyPondParser__functions__relative_10():
     notes = abjad.makers.make_notes(pitches, [duration])
     target = abjad.Container(notes)
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             c''4
             bf''4
@@ -653,8 +612,7 @@ def test_LilyPondParser__functions__relative_10():
             cf''4
             c''4
         }
-        """
-    )
+        """)
 
     string = r"""\relative c'' { c bf' cf c cf c, cf c }"""
     parser = abjad.parser.LilyPondParser()
@@ -669,8 +627,7 @@ def test_LilyPondParser__functions__relative_11():
     notes = abjad.makers.make_notes(pitches, [duration])
     target = abjad.Container(notes)
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             cs''4
             b''4
@@ -681,8 +638,7 @@ def test_LilyPondParser__functions__relative_11():
             bs'4
             cs''4
         }
-        """
-    )
+        """)
 
     string = r"""\relative cs'' { cs b' bs cs bs cs, bs cs }"""
     parser = abjad.parser.LilyPondParser()
@@ -697,8 +653,7 @@ def test_LilyPondParser__functions__transpose_01():
     key_signature = abjad.KeySignature(abjad.NamedPitchClass("e"), abjad.Mode("major"))
     abjad.attach(key_signature, target[0])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Staff
         {
             \key e \major
@@ -707,8 +662,7 @@ def test_LilyPondParser__functions__transpose_01():
             b'4
             e''4
         }
-        """
-    )
+        """)
 
     string = r"\transpose d e \relative c' \new Staff { \key d \major d4 fs a d }"
     parser = abjad.parser.LilyPondParser()
@@ -723,8 +677,7 @@ def test_LilyPondParser__functions__transpose_02():
     key_signature = abjad.KeySignature(abjad.NamedPitchClass("ef"), abjad.Mode("major"))
     abjad.attach(key_signature, target[0])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Staff
         {
             \key ef \major
@@ -733,8 +686,7 @@ def test_LilyPondParser__functions__transpose_02():
             g'4
             bf'4
         }
-        """
-    )
+        """)
 
     string = r"\transpose a c' \relative c' \new Staff { \key c \major c4 d e g }"
     parser = abjad.parser.LilyPondParser()
@@ -753,8 +705,7 @@ def test_LilyPondParser__functions__transpose_03():
         ]
     )
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Staff
         {
             {
@@ -770,8 +721,7 @@ def test_LilyPondParser__functions__transpose_03():
                 gf'4
             }
         }
-        """
-    )
+        """)
 
     string = r"""music = \relative c' { c d e f }
     \new Staff {
@@ -805,8 +755,7 @@ def test_LilyPondParser__indicators__Articulation_01():
     articulation = abjad.Articulation("portato")
     abjad.attach(articulation, target[6])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Staff
         {
             c''4
@@ -824,8 +773,7 @@ def test_LilyPondParser__indicators__Articulation_01():
             c''2
             - \portato
         }
-        """
-    )
+        """)
 
     string = r"""\new Staff { c''4^^ c''_+ c''-- c''-! c''4-> c''-. c''2-_ }"""
 
@@ -875,8 +823,7 @@ def test_LilyPondParser__indicators__Articulation_03():
     articulation = abjad.Articulation("fermata")
     abjad.attach(articulation, target[3])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             c''4
             - \staccato
@@ -887,8 +834,7 @@ def test_LilyPondParser__indicators__Articulation_03():
             c''1
             - \fermata
         }
-        """
-    )
+        """)
 
     string = r"""{ c''4\staccato c''\mordent b'2\turn c''1\fermata }"""
 
@@ -908,8 +854,7 @@ def test_LilyPondParser__indicators__BarLine_01():
     bar_line = abjad.BarLine("|.")
     abjad.attach(bar_line, target[-1])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Staff
         {
             e'4
@@ -917,8 +862,7 @@ def test_LilyPondParser__indicators__BarLine_01():
             c'2
             \bar "|."
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -934,8 +878,7 @@ def test_LilyPondParser__indicators__Beam_01():
     abjad.beam(target[0:3])
     abjad.beam(target[3:], beam_lone_notes=True)
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -947,8 +890,7 @@ def test_LilyPondParser__indicators__Beam_01():
             [
             ]
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -962,8 +904,7 @@ def test_LilyPondParser__indicators__Beam_02():
     abjad.beam(target[:])
     abjad.beam(target[1:3])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -975,8 +916,7 @@ def test_LilyPondParser__indicators__Beam_02():
             c'8
             ]
         }
-        """
-    )
+        """)
 
     with pytest.raises(Exception):
         abjad.LilyPondParser()(abjad.lilypond(target))
@@ -989,8 +929,7 @@ def test_LilyPondParser__indicators__Beam_03():
     abjad.beam(target[:3])
     abjad.beam(target[2:])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1002,8 +941,7 @@ def test_LilyPondParser__indicators__Beam_03():
             c'8
             ]
         }
-        """
-    )
+        """)
 
     with pytest.raises(Exception):
         abjad.LilyPondParser()(abjad.lilypond(target))
@@ -1032,8 +970,7 @@ def test_LilyPondParser__indicators__Beam_05():
     stop_beam = abjad.StopBeam()
     abjad.attach(stop_beam, target[3])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'8
@@ -1045,8 +982,7 @@ def test_LilyPondParser__indicators__Beam_05():
             _ [
             ]
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1058,15 +994,13 @@ def test_LilyPondParser__indicators__Clef_01():
     clef = abjad.Clef("bass")
     abjad.attach(clef, target[0])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Staff
         {
             \clef "bass"
             c'1
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1090,8 +1024,7 @@ def test_LilyPondParser__indicators__Dynamic_01():
     dynamic = abjad.Dynamic("ff")
     abjad.attach(dynamic, target[5])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c2
@@ -1107,8 +1040,7 @@ def test_LilyPondParser__indicators__Dynamic_01():
             c2
             \ff
         }
-        """
-    )
+        """)
 
     string = r"""\new Voice { c2 _ \ppp c ^ \mp c2\rfz c\mf c2\spp c\ff }"""
     parser = abjad.parser.LilyPondParser()
@@ -1146,8 +1078,7 @@ def test_LilyPondParser__indicators__Hairpin_01():
     abjad.hairpin("< !", target[:3])
     abjad.hairpin("> ppp", target[2:])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -1160,8 +1091,7 @@ def test_LilyPondParser__indicators__Hairpin_01():
             c'4
             \ppp
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1179,8 +1109,7 @@ def test_LilyPondParser__indicators__Hairpin_02():
     abjad.hairpin("<", target[0:2])
     abjad.hairpin("p > f", target[1:])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -1191,8 +1120,7 @@ def test_LilyPondParser__indicators__Hairpin_02():
             c'4
             \f
         }
-        """
-    )
+        """)
 
     string = r"\new Voice \relative c' { c \< c \p \> c \f }"
     parser = abjad.parser.LilyPondParser()
@@ -1246,8 +1174,7 @@ def test_LilyPondParser__indicators__Hairpin_06():
     dynamic = abjad.Dynamic("ppp")
     abjad.attach(dynamic, target[-1])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -1260,8 +1187,7 @@ def test_LilyPondParser__indicators__Hairpin_06():
             c'4
             \ppp
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1272,8 +1198,7 @@ def test_LilyPondParser__indicators__Hairpin_07():
     string = r"\new Staff { c'4 ( \p \< d'4 e'4 f'4 ) \! }"
     parser = abjad.parser.LilyPondParser()
     result = parser(string)
-    assert abjad.lilypond(result) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(result) == abjad.string.normalize(r"""
         \new Staff
         {
             c'4
@@ -1286,8 +1211,7 @@ def test_LilyPondParser__indicators__Hairpin_07():
             )
             \!
         }
-        """
-    )
+        """)
 
 
 def test_LilyPondParser__indicators__HorizontalBracket_01():
@@ -1298,8 +1222,7 @@ def test_LilyPondParser__indicators__HorizontalBracket_01():
     abjad.horizontal_bracket(target[:2])
     abjad.horizontal_bracket(target[2:])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -1313,8 +1236,7 @@ def test_LilyPondParser__indicators__HorizontalBracket_01():
             \stopGroup
             \stopGroup
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1367,15 +1289,13 @@ def test_LilyPondParser__indicators__KeySignature_01():
     key_signature = abjad.KeySignature(abjad.NamedPitchClass("g"), abjad.Mode("major"))
     abjad.attach(key_signature, target[0])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Staff
         {
             \key g \major
             fs'1
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1389,15 +1309,13 @@ def test_LilyPondParser__indicators__Markup_01():
     markup = abjad.Markup(r"\markup { hello! }")
     abjad.attach(markup, target[0], direction=abjad.UP)
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Staff
         {
             c'1
             ^ \markup { hello! }
         }
-        """
-    )
+        """)
 
     string = r"""\new Staff { c'1 ^ "hello!" }"""
 
@@ -1412,15 +1330,13 @@ def test_LilyPondParser__indicators__Markup_02():
     markup = abjad.Markup(r'\markup { X Y Z "a b c" }')
     abjad.attach(markup, target[0], direction=abjad.DOWN)
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Staff
         {
             c'4
             _ \markup { X Y Z "a b c" }
         }
-        """
-    ), repr(target)
+        """), repr(target)
 
 
 def test_LilyPondParser__indicators__Markup_03():
@@ -1435,8 +1351,7 @@ def test_LilyPondParser__indicators__Markup_03():
     articulation = abjad.Articulation(".")
     abjad.attach(articulation, target[0])
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Staff
         {
             c'4
@@ -1444,8 +1359,7 @@ def test_LilyPondParser__indicators__Markup_03():
             ^ \markup { hello }
             d'4
         }
-        """
-    )
+        """)
 
     string = r"""\new Staff { c' ^ \markup { hello } -. d' }"""
 
@@ -1477,8 +1391,7 @@ def test_LilyPondParser__indicators__MetronomeMark_01():
     mark = abjad.MetronomeMark(textual_indication='"As fast as possible"')
     abjad.attach(mark, target[0][0], context="Staff")
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Score
         <<
             \new Staff
@@ -1487,8 +1400,7 @@ def test_LilyPondParser__indicators__MetronomeMark_01():
                 c'1
             }
         >>
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1506,8 +1418,7 @@ def test_LilyPondParser__indicators__MetronomeMark_02():
     mark = abjad.MetronomeMark(abjad.Duration(1, 4), 60)
     abjad.attach(mark, leaves[0], context="Staff")
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Score
         <<
             \new Staff
@@ -1516,8 +1427,7 @@ def test_LilyPondParser__indicators__MetronomeMark_02():
                 c'1
             }
         >>
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1535,8 +1445,7 @@ def test_LilyPondParser__indicators__MetronomeMark_03():
     mark = abjad.MetronomeMark(abjad.Duration(1, 4), (59, 63))
     abjad.attach(mark, leaves[0], context="Staff")
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Score
         <<
             \new Staff
@@ -1545,8 +1454,7 @@ def test_LilyPondParser__indicators__MetronomeMark_03():
                 c'1
             }
         >>
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1568,8 +1476,7 @@ def test_LilyPondParser__indicators__MetronomeMark_04():
     leaves = abjad.select.leaves(target)
     abjad.attach(mark, leaves[0], context="Staff")
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Score
         <<
             \new Staff
@@ -1578,8 +1485,7 @@ def test_LilyPondParser__indicators__MetronomeMark_04():
                 c'1
             }
         >>
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1601,8 +1507,7 @@ def test_LilyPondParser__indicators__MetronomeMark_05():
     leaves = abjad.select.leaves(target)
     abjad.attach(mark, leaves[0], context="Staff")
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Score
         <<
             \new Staff
@@ -1611,8 +1516,7 @@ def test_LilyPondParser__indicators__MetronomeMark_05():
                 c'1
             }
         >>
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1633,8 +1537,7 @@ def test_LilyPondParser__indicators__PhrasingSlur_01():
     target = abjad.Voice(abjad.makers.make_notes(pitches, [duration]))
     abjad.phrasing_slur(target[2:])
     abjad.phrasing_slur(target[:3])
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -1646,8 +1549,7 @@ def test_LilyPondParser__indicators__PhrasingSlur_01():
             c'4
             \)
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1664,8 +1566,7 @@ def test_LilyPondParser__indicators__PhrasingSlur_02():
     target = abjad.Voice(abjad.makers.make_notes(pitches, [duration]))
     abjad.phrasing_slur(target[2:])
     abjad.phrasing_slur(target[:3])
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -1677,8 +1578,7 @@ def test_LilyPondParser__indicators__PhrasingSlur_02():
             c'4
             \)
         }
-        """
-    )
+        """)
 
     string = r"\new Voice \relative c' { c \( c c \( \) c \) }"
     parser = abjad.parser.LilyPondParser()
@@ -1745,8 +1645,7 @@ def test_LilyPondParser__indicators__Slur_01():
     target = abjad.Voice(abjad.makers.make_notes(pitches, [duration]))
     abjad.slur(target[2:])
     abjad.slur(target[:3])
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -1758,8 +1657,7 @@ def test_LilyPondParser__indicators__Slur_01():
             c'4
             )
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1776,8 +1674,7 @@ def test_LilyPondParser__indicators__Slur_02():
     target = abjad.Voice(abjad.makers.make_notes(pitches, [duration]))
     abjad.slur(target[2:])
     abjad.slur(target[:3])
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -1789,8 +1686,7 @@ def test_LilyPondParser__indicators__Slur_02():
             c'4
             )
         }
-        """
-    )
+        """)
 
     string = r"\new Voice \relative c' { c ( c c () c ) }"
     parser = abjad.parser.LilyPondParser()
@@ -1850,8 +1746,7 @@ def test_LilyPondParser__indicators__Slur_07():
     abjad.slur(target[:3], direction=abjad.DOWN, start_slur=start_slur)
     start_slur = abjad.StartSlur()
     abjad.slur(target[2:], direction=abjad.UP, start_slur=start_slur)
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -1863,8 +1758,7 @@ def test_LilyPondParser__indicators__Slur_07():
             c'4
             )
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1875,15 +1769,13 @@ def test_LilyPondParser__indicators__StemTremolo_01():
     target = abjad.Staff("c'1")
     stem_tremolo = abjad.StemTremolo(4)
     abjad.attach(stem_tremolo, target[0])
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Staff
         {
             c'1
             :4
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -1902,8 +1794,7 @@ def test_LilyPondParser__indicators__Text_01():
     container = abjad.Voice(abjad.makers.make_notes(pitches, [duration]))
     abjad.text_spanner(container[2:])
     abjad.text_spanner(container[:3])
-    assert abjad.lilypond(container) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(container) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -1915,8 +1806,7 @@ def test_LilyPondParser__indicators__Text_01():
             c'4
             \stopTextSpan
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(container))
@@ -1935,8 +1825,7 @@ def test_LilyPondParser__indicators__Text_02():
     target = abjad.Voice(abjad.makers.make_notes(pitches, [duration]))
     abjad.text_spanner(target[2:])
     abjad.text_spanner(target[:3])
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -1948,8 +1837,7 @@ def test_LilyPondParser__indicators__Text_02():
             c'4
             \stopTextSpan
         }
-        """
-    )
+        """)
 
     string = (
         r"\new Voice \relative c' { c \startTextSpan c c \startTextSpan \stopTextSpan c"
@@ -2049,8 +1937,7 @@ def test_LilyPondParser__indicators__TimeSignature_01():
     target = abjad.Score([staff])
     time_signature = abjad.TimeSignature((8, 8))
     abjad.attach(time_signature, target[0][0])
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Score
         <<
             \new Staff
@@ -2059,8 +1946,7 @@ def test_LilyPondParser__indicators__TimeSignature_01():
                 c'1
             }
         >>
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -2082,8 +1968,7 @@ def test_LilyPondParser__indicators__Trill_01():
     target = abjad.Voice(notes)
     abjad.trill_spanner(target[2:])
     abjad.trill_spanner(target[:3])
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -2095,8 +1980,7 @@ def test_LilyPondParser__indicators__Trill_01():
             c'4
             \stopTrillSpan
         }
-        """
-    )
+        """)
 
     parser = abjad.parser.LilyPondParser()
     result = parser(abjad.lilypond(target))
@@ -2114,8 +1998,7 @@ def test_LilyPondParser__indicators__Trill_02():
     target = abjad.Voice(notes)
     abjad.trill_spanner(target[2:])
     abjad.trill_spanner(target[:3])
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
@@ -2127,8 +2010,7 @@ def test_LilyPondParser__indicators__Trill_02():
             c'4
             \stopTrillSpan
         }
-        """
-    )
+        """)
 
     string = (
         r"\new Voice \relative c' { c \startTrillSpan c c \startTrillSpan \stopTrillSpan c"
@@ -2268,16 +2150,14 @@ def test_LilyPondParser__misc__chord_repetition_01():
         ]
     )
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             <c' e' g'>4
             <c' e' g'>4
             <c' e' g'>4
             <c' e' g'>4
         }
-        """
-    )
+        """)
 
     string = r"""{ <c' e' g'> q q q }"""
     parser = abjad.parser.LilyPondParser()
@@ -2305,8 +2185,7 @@ def test_LilyPondParser__misc__chord_repetition_02():
     abjad.attach(markup, target[3], direction=abjad.UP)
     articulation = abjad.Articulation("staccatissimo")
     abjad.attach(articulation, target[-1])
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Voice
         {
             <c' e' g'>8
@@ -2320,8 +2199,7 @@ def test_LilyPondParser__misc__chord_repetition_02():
             <c' e' g'>4
             - \staccatissimo
         }
-        """
-    )
+        """)
 
     string = r"""\new Voice { <c' e' g'>8\p q q4-! q8.^"text" q16 q4-! }"""
     parser = abjad.parser.LilyPondParser()
@@ -2348,8 +2226,7 @@ def test_LilyPondParser__misc__chord_repetition_03():
         ]
     )
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             <c' e' g'>8
             c''8
@@ -2358,8 +2235,7 @@ def test_LilyPondParser__misc__chord_repetition_03():
             r4
             <c' e' g'>4
         }
-        """
-    )
+        """)
 
     string = r"""{ <c' e' g'>8 c'' q c'' r4 q }"""
     parser = abjad.parser.LilyPondParser()
@@ -2387,8 +2263,7 @@ def test_LilyPondParser__misc__default_duration_01():
     target = abjad.Container(notes)
     target[-2].set_dmp((5, 17))
     target[-1].set_dmp((5, 17))
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         {
             c'4
             c'2
@@ -2398,8 +2273,7 @@ def test_LilyPondParser__misc__default_duration_01():
             c'8. * 5/17
             c'8. * 5/17
         }
-        """
-    )
+        """)
 
     string = r"""{ c' c'2 c' c'8 c' c'8. * 5/17 c' }"""
     parser = abjad.parser.LilyPondParser()
@@ -2461,8 +2335,7 @@ def test_LilyPondParser__misc__variables_01():
         ]
     )
 
-    assert abjad.lilypond(target) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(target) == abjad.string.normalize(r"""
         \new Staff
         {
             {
@@ -2482,8 +2355,7 @@ def test_LilyPondParser__misc__variables_01():
             }
             c''1
         }
-        """
-    )
+        """)
 
     string = r"""
         foo = { c'8 }
@@ -2547,8 +2419,7 @@ def test_rhythmtrees_parse_01():
     nodes = abjad.rhythmtrees.parse(string)
     components = abjad.rhythmtrees.call(nodes)
     voice = abjad.Voice(components)
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \tuplet 4/3
@@ -2571,5 +2442,4 @@ def test_rhythmtrees_parse_01():
                 }
             }
         }
-        """
-    )
+        """)

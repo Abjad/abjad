@@ -54,16 +54,14 @@ def test_mutate_fuse_04():
     voice = abjad.Voice("c'8 a'8.")
     abjad.mutate.fuse(voice[:])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             c'4
             ~
             c'16
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -77,28 +75,24 @@ def test_mutate_fuse_05():
     staff[0].set_dmp((1, 16))
     staff[1].set_dmp((5, 16))
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             s1 * 1/16
             s1 * 5/16
         }
-        """
-    ), print(abjad.lilypond(staff))
+        """), print(abjad.lilypond(staff))
 
     assert abjad.get.duration(staff) == abjad.Duration(3, 8)
 
     abjad.mutate.fuse(staff[:])
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             s1 * 3/8
         }
-        """
-    )
+        """)
 
     assert abjad.get.duration(staff) == abjad.Duration(3, 8)
     assert abjad.wf.is_wellformed(staff)
@@ -117,8 +111,7 @@ def test_mutate_fuse_06():
     voice.append(tuplet_2)
     abjad.slur(tuplet_2[:])
 
-    assert abjad.lilypond(tuplet_1) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet_1) == abjad.string.normalize(r"""
         \tuplet 3/2
         {
             c'8
@@ -127,11 +120,9 @@ def test_mutate_fuse_06():
             e'8
             ]
         }
-        """
-    ), print(abjad.lilypond(tuplet_1))
+        """), print(abjad.lilypond(tuplet_1))
 
-    assert abjad.lilypond(tuplet_2) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(tuplet_2) == abjad.string.normalize(r"""
         \tuplet 3/2
         {
             c'16
@@ -140,14 +131,12 @@ def test_mutate_fuse_06():
             e'16
             )
         }
-        """
-    ), print(abjad.lilypond(tuplet_2))
+        """), print(abjad.lilypond(tuplet_2))
 
     tuplets = [tuplet_1, tuplet_2]
     new = abjad.mutate.fuse(tuplets)
 
-    assert abjad.lilypond(new) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(new) == abjad.string.normalize(r"""
         \tuplet 3/2
         {
             c'8
@@ -161,8 +150,7 @@ def test_mutate_fuse_06():
             e'16
             )
         }
-        """
-    ), print(abjad.lilypond(new))
+        """), print(abjad.lilypond(new))
 
     assert len(tuplet_1) == 0
     assert len(tuplet_2) == 0
@@ -182,8 +170,7 @@ def test_mutate_fuse_07():
     abjad.beam(tuplet_1[:])
     abjad.slur(tuplet_2[:])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \tuplet 3/2
@@ -203,14 +190,12 @@ def test_mutate_fuse_07():
                 )
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     tuplets = voice[:]
     abjad.mutate.fuse(tuplets)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \tuplet 3/2
@@ -227,8 +212,7 @@ def test_mutate_fuse_07():
                 )
             }
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 
@@ -258,8 +242,7 @@ def test_mutate_fuse_09():
     leaves = abjad.select.leaves(voice)
     abjad.slur(leaves)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \tweak edge-height #'(0.7 . 0)
@@ -276,14 +259,12 @@ def test_mutate_fuse_09():
             c'4
             )
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     tuplets = voice[:2]
     abjad.mutate.fuse(tuplets)
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \tuplet 3/2
@@ -295,8 +276,7 @@ def test_mutate_fuse_09():
             c'4
             )
         }
-        """
-    ), print(abjad.lilypond(voice))
+        """), print(abjad.lilypond(voice))
 
     assert abjad.wf.is_wellformed(voice)
 

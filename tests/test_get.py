@@ -13,8 +13,7 @@ def test_get_is_bar_line_crossing_01():
     time_signature = abjad.TimeSignature((2, 8), partial=abjad.Duration(1, 8))
     abjad.attach(time_signature, staff[0])
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \partial 8
@@ -24,8 +23,7 @@ def test_get_is_bar_line_crossing_01():
             e'4
             f'8
         }
-        """
-    )
+        """)
 
     assert not abjad.get.is_bar_line_crossing(staff[0])
     assert not abjad.get.is_bar_line_crossing(staff[1])
@@ -57,8 +55,7 @@ def test_get_duration_01():
     mark = abjad.MetronomeMark(abjad.Duration(1, 4), 42)
     abjad.attach(mark, staff[2])
 
-    assert abjad.lilypond(score) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(score) == abjad.string.normalize(r"""
         \new Score
         <<
             \new Staff
@@ -71,8 +68,7 @@ def test_get_duration_01():
                 f'8
             }
         >>
-        """
-    )
+        """)
 
     assert abjad.get.duration(score, in_seconds=True) == abjad.Duration(400, 133)
 
@@ -99,8 +95,7 @@ def test_get_duration_03():
     mark = abjad.MetronomeMark(abjad.Duration(1, 4), 42)
     abjad.attach(mark, staff[2])
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \tempo 4=38
@@ -110,8 +105,7 @@ def test_get_duration_03():
             e'8
             f'8
         }
-        """
-    )
+        """)
 
     assert abjad.get.duration(staff[0], in_seconds=True) == abjad.Duration(15, 19)
     assert abjad.get.duration(staff[1], in_seconds=True) == abjad.Duration(15, 19)
@@ -224,8 +218,7 @@ def test_get_indicators_01():
     command_2 = abjad.LilyPondLiteral(r"\slurUp", site="before")
     abjad.attach(command_2, voice[0])
 
-    assert abjad.lilypond(voice) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(voice) == abjad.string.normalize(r"""
         \new Voice
         {
             \slurDotted
@@ -237,8 +230,7 @@ def test_get_indicators_01():
             f'8
             )
         }
-        """
-    ), abjad.lilypond(voice)
+        """), abjad.lilypond(voice)
 
     indicators = abjad.get.indicators(voice[0], abjad.LilyPondLiteral)
     assert command_1 in indicators
@@ -254,8 +246,7 @@ def test_get_indicators_02():
     dynamic = abjad.Dynamic("p")
     abjad.attach(dynamic, voice[0])
 
-    assert abjad.lilypond(staff) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff) == abjad.string.normalize(r"""
         \new Staff
         {
             \new Voice
@@ -268,8 +259,7 @@ def test_get_indicators_02():
                 f'8
             }
         }
-        """
-    ), abjad.lilypond(staff)
+        """), abjad.lilypond(staff)
 
     indicators = abjad.get.indicators(voice[0])
     assert len(indicators) == 2
@@ -319,8 +309,7 @@ def test_get_staff_01():
     staff_change = abjad.StaffChange("LH")
     abjad.attach(staff_change, staff_group[0][0])
 
-    assert abjad.lilypond(staff_group) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff_group) == abjad.string.normalize(r"""
         \new PianoStaff
         <<
             \context Staff = "RH"
@@ -339,8 +328,7 @@ def test_get_staff_01():
                 f'8
             }
         >>
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(staff_group)
     assert abjad.get.effective_staff(staff_group[0][0]) is staff_group[1]
@@ -370,8 +358,7 @@ def test_get_staff_02():
     staff_change = abjad.StaffChange("RH")
     abjad.attach(staff_change, staff_group[0][2])
 
-    assert abjad.lilypond(staff_group) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff_group) == abjad.string.normalize(r"""
         \new PianoStaff
         <<
             \context Staff = "RH"
@@ -391,8 +378,7 @@ def test_get_staff_02():
                 f'8
             }
         >>
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(staff_group)
     assert abjad.get.effective_staff(staff_group[0][0]) is staff_group[1]
@@ -420,8 +406,7 @@ def test_get_staff_03():
     staff_change = abjad.StaffChange("LH")
     abjad.attach(staff_change, staff_group[0][-1])
 
-    assert abjad.lilypond(staff_group) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff_group) == abjad.string.normalize(r"""
         \new PianoStaff
         <<
             \context Staff = "RH"
@@ -440,8 +425,7 @@ def test_get_staff_03():
                 f'8
             }
         >>
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(staff_group)
 
@@ -463,8 +447,7 @@ def test_get_staff_04():
     staff_change = abjad.StaffChange("LH")
     abjad.attach(staff_change, staff_group[0][1])
 
-    assert abjad.lilypond(staff_group) == abjad.string.normalize(
-        r"""
+    assert abjad.lilypond(staff_group) == abjad.string.normalize(r"""
         \new PianoStaff
         <<
             \context Staff = "RH"
@@ -484,8 +467,7 @@ def test_get_staff_04():
                 f'8
             }
         >>
-        """
-    )
+        """)
 
     assert abjad.wf.is_wellformed(staff_group)
     assert abjad.get.effective_staff(staff_group[0][0]) is staff_group[1]
