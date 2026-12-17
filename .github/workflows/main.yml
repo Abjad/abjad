@@ -14,7 +14,7 @@ jobs:
     strategy:
       matrix:
         lilypond-version: ["2.26.0"]
-        python-version: ["3.12", "3.13", "3.14", "3.15"]
+        python-version: ["3.14", "3.15"]
 
     steps:
     - name: Check out repository

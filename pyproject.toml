@@ -8,13 +8,11 @@ version = "3.31"
 description = "Abjad is a Python API for building LilyPond files."
 license = { text = "MIT" }
 readme = "README.rst"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 keywords = ["lilypond", "music composition", "music notation"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "License :: OSI Approved :: GNU General Public License (GPL)",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
     "Topic :: Artistic Software"
@@ -44,8 +42,7 @@ dev = [
     "pytest-cov==7.1.0",
     "pytest-helpers-namespace==2021.12.29",
     "setuptools==84.2.1",
-    "sphinx==8.1.3; python_version < '3.13'",
-    "sphinx==9.2.0; python_version >= '3.13'",
+    "sphinx==9.2.0",
     "sphinx-rtd-theme==3.1.0",
     "sphinx-toggleprompt==0.6.0",
     "twine==7.0.0"

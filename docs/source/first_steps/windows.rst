@@ -4,7 +4,7 @@ Windows
 Check Python
 ------------
 
-Abjad requires Python 3.12 (or later):
+Abjad requires Python 3.14 (or later):
 
 ..  code-block::
 
