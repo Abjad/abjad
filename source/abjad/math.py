@@ -193,7 +193,7 @@ def all_are_pairs_of_types(argument, first_type, second_type) -> bool:
             )
             for _ in argument
         )
-    except (KeyError, TypeError):
+    except KeyError, TypeError:
         return False
 
 
@@ -807,7 +807,7 @@ def is_integer_equivalent(argument) -> bool:
     try:
         int(argument)
         return True
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return False
 
 

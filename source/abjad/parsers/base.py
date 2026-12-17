@@ -60,7 +60,7 @@ class Parser:
                 string = pickle.dumps(None)
                 with open(self.pickle_path(), "wb") as file_pointer:
                     file_pointer.write(string)
-            except (IOError, OSError):
+            except IOError, OSError:
                 traceback.print_exc()
 
         self._parser = ply.yacc.yacc(
@@ -135,7 +135,7 @@ class Parser:
         if not output_path.is_dir():
             try:
                 os.makedirs(output_path)
-            except (IOError, OSError):
+            except IOError, OSError:
                 return None
         return output_path
 

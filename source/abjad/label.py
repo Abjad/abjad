@@ -1985,7 +1985,7 @@ class ColorMap:
         """
         try:
             return self[key]
-        except (KeyError, TypeError, ValueError):
+        except KeyError, TypeError, ValueError:
             return alternative
 
     def is_twelve_tone_complete(self) -> bool:

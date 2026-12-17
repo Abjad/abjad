@@ -48,7 +48,7 @@ class Configuration:
         if not os.path.exists(str(self.abjad_configuration_directory())):
             try:
                 os.makedirs(str(self.abjad_configuration_directory()))
-            except (IOError, OSError):
+            except IOError, OSError:
                 traceback.print_exc()
         old_contents = ""
         if self.abjad_configuration_file_path().exists():
@@ -66,7 +66,7 @@ class Configuration:
                     str(self.abjad_configuration_file_path()), "w"
                 ) as file_pointer:
                     print(new_contents, file=file_pointer)
-            except (IOError, OSError):
+            except IOError, OSError:
                 traceback.print_exc()
         self._settings = configuration
         self._make_missing_directories()
@@ -202,7 +202,7 @@ class Configuration:
         if not os.path.exists(self.abjad_output_directory()):
             try:
                 os.makedirs(self.abjad_output_directory())
-            except (IOError, OSError):
+            except IOError, OSError:
                 traceback.print_exc()
 
     def _validate_configuration(self, configuration):

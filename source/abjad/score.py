@@ -3300,7 +3300,7 @@ class NoteHead:
             return self.written_pitch() < argument.written_pitch()
         try:
             argument = type(self)(argument)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return False
         return self.written_pitch() < argument.written_pitch()
 

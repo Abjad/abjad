@@ -252,7 +252,7 @@ class LilyPondFile:
         try:
             self[argument]
             return True
-        except (AssertionError, KeyError, ValueError, TypeError):
+        except AssertionError, KeyError, ValueError, TypeError:
             return False
 
     def __getitem__(self, argument):

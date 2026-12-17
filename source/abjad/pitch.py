@@ -4585,7 +4585,7 @@ class NamedPitch(Pitch):
         """
         try:
             argument = type(self)(argument)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return False
         self_dpn = self._get_diatonic_pitch_number()
         argument_dpn = argument._get_diatonic_pitch_number()
@@ -4627,7 +4627,7 @@ class NamedPitch(Pitch):
         """
         try:
             argument = type(self)(argument)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return False
         self_dpn = self._get_diatonic_pitch_number()
         argument_dpn = argument._get_diatonic_pitch_number()
@@ -5199,7 +5199,7 @@ class NumberedPitch(Pitch):
         """
         try:
             argument = type(self)(argument)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return False
         return self.number() <= argument.number()
 
@@ -5238,7 +5238,7 @@ class NumberedPitch(Pitch):
         """
         try:
             argument = type(self)(argument)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return False
         return self.number() < argument.number()
 
