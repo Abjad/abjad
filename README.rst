@@ -47,17 +47,17 @@ Abjad requires Python 3.12 (or later):
     ~$ python --version
     Python 3.15.3
 
-Abjad requires LilyPond 2.25.26 (or later).
+Abjad requires LilyPond 2.26.0 (or later).
 
 Make sure LilyPond is installed:
-http://lilypond.org/development.html
+https://lilypond.org/download.html
 
 Make sure LilyPond is callable from the commandline:
 
 ..  code-block::
 
     $ lilypond --version
-    GNU LilyPond 2.25.26 (running Guile 3.0)
+    GNU LilyPond 2.26.0 (running Guile 3.0)
 
     Copyright (c) 1996--2023 by
       Han-Wen Nienhuys <hanwen@xs4all.nl>
