@@ -10,12 +10,20 @@ package, you can use Abjad to control the typographic detail of symbols on the
 page.
 
 ..  image:: https://img.shields.io/badge/python-3.12-blue.svg
-    :target: https://www.python.org/downloads/release/python-312/
+    :target: https://www.python.org/downloads/release/python-3120/
     :alt: Python 3.12
 
 ..  image:: https://img.shields.io/badge/python-3.13-blue.svg
-    :target: https://www.python.org/downloads/release/python-313/
+    :target: https://www.python.org/downloads/release/python-3130/
     :alt: Python 3.13
+
+..  image:: https://img.shields.io/badge/python-3.14-blue.svg
+    :target: https://www.python.org/downloads/release/python-3140/
+    :alt: Python 3.14
+
+..  image:: https://img.shields.io/badge/python-3.15-blue.svg
+    :target: https://www.python.org/downloads/release/python-3150/
+    :alt: Python 3.15
 
 ..  image:: https://img.shields.io/pypi/v/abjad.svg?style=flat-square
     :target: https://pypi.python.org/pypi/abjad
@@ -37,7 +45,7 @@ Abjad requires Python 3.12 (or later):
 ..  code-block::
 
     ~$ python --version
-    Python 3.13.3
+    Python 3.15.3
 
 Abjad requires LilyPond 2.25.26 (or later).
 

@@ -6,7 +6,7 @@ Abjad requires Python 3.12 (or later):
 ..  code-block::
 
     ~$ python --version
-    Python 3.13.3
+    Python 3.15.3
 
 Check LilyPond
 --------------
