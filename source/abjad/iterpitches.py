@@ -16,6 +16,7 @@ from . import pitch as _pitch
 from . import score as _score
 
 _MIDDLE_C = _pitch.NamedPitch("C4")
+_UNISON = _pitch.NamedInterval("P1")
 
 
 def in_instrument_range(leaf: _score.Leaf, instrument: _instruments.Instrument) -> bool:
@@ -255,8 +256,11 @@ def transpose_from_sounding_pitch(argument) -> None:
         if not instrument:
             continue
         sounding_pitch = instrument.middle_c_sounding_pitch
-        interval = _pitch.NamedPitch("C4") - sounding_pitch
-        interval *= -1
+        if sounding_pitch == _MIDDLE_C:
+            interval = _UNISON
+        else:
+            interval = _MIDDLE_C - sounding_pitch
+            interval *= -1
         if hasattr(leaf, "note_head"):
             pitch = leaf.written_pitch()
             pitch = interval.transpose(pitch)

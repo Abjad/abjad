@@ -67,6 +67,32 @@ def test_transpose_from_sounding_pitch_02():
         """)
 
 
+def test_transpose_from_sounding_pitch_unison():
+    staff = abjad.Staff("cqs'8 <df' fs' gqf'>8 c''4")
+    abjad.attach(abjad.Violin(), staff[0])
+    abjad.tweak(staff[1].note_heads()[0], r"\tweak color #red")
+    trill = abjad.StartTrillSpan(pitch=abjad.NamedPitch("ef'"))
+    bundle = abjad.bundle(trill, r"- \tweak color #blue")
+    abjad.attach(bundle, staff[0], tag=abjad.Tag("TRILL"))
+    abjad.attach(abjad.StopTrillSpan(), staff[2])
+    before = abjad.lilypond(staff, keep_tags=True)
+    abjad.iterpitches.transpose_from_sounding_pitch(staff)
+    assert abjad.lilypond(staff, keep_tags=True) == before
+
+
+def test_transpose_from_sounding_pitch_instrument_change():
+    staff = abjad.Staff("c'4 c'4 c'4")
+    abjad.attach(abjad.Flute(), staff[0])
+    abjad.attach(abjad.ClarinetInBFlat(), staff[1])
+    abjad.attach(abjad.Flute(), staff[2])
+    abjad.iterpitches.transpose_from_sounding_pitch(staff)
+    assert [note.written_pitch() for note in staff] == [
+        abjad.NamedPitch("c'"),
+        abjad.NamedPitch("d'"),
+        abjad.NamedPitch("c'"),
+    ]
+
+
 def test_transpose_from_written_pitch_01():
     voice = abjad.Voice("a'4 a'4 a'4 a'4")
     staff = abjad.Staff([voice])
