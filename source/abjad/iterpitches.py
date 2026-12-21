@@ -15,6 +15,25 @@ from . import pcollections as _pcollections
 from . import pitch as _pitch
 from . import score as _score
 
+_MIDDLE_C = _pitch.NamedPitch("C4")
+
+
+def in_instrument_range(leaf: _score.Leaf, instrument: _instruments.Instrument) -> bool:
+    """
+    Returns true when all pitches of pitched ``leaf`` sound within range.
+
+    Pass the effective instrument of ``leaf``. When middle C sounds as
+    written, no instrument lookup or transposition is needed.
+    """
+    if instrument.middle_c_sounding_pitch == _MIDDLE_C:
+        if isinstance(leaf, _score.Note):
+            return leaf.written_pitch() in instrument.pitch_range
+        if isinstance(leaf, _score.Chord):
+            return all(
+                pitch in instrument.pitch_range for pitch in leaf.written_pitches()
+            )
+    return sounding_pitches_are_in_range(leaf, instrument.pitch_range)
+
 
 def iterate_out_of_range(argument) -> collections.abc.Iterator[_score.Leaf]:
     r"""
@@ -49,7 +68,7 @@ def iterate_out_of_range(argument) -> collections.abc.Iterator[_score.Leaf]:
         instrument = _getlib.get_effective_indicator(leaf, _instruments.Instrument)
         if instrument is None:
             raise ValueError("no instrument found.")
-        if not sounding_pitches_are_in_range(leaf, instrument.pitch_range):
+        if not in_instrument_range(leaf, instrument):
             yield leaf
 
 

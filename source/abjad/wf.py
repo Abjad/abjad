@@ -426,7 +426,7 @@ def check_out_of_range_pitches(
         instrument = _get.effective_indicator(leaf, _instruments.Instrument)
         if instrument is None:
             continue
-        if not _iterpitches.sounding_pitches_are_in_range(leaf, instrument.pitch_range):
+        if not _iterpitches.in_instrument_range(leaf, instrument):
             violators.append(leaf)
     return violators, len(total)
 

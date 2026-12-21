@@ -131,3 +131,24 @@ def test_transpose_from_written_pitch_02():
             e'4
         }
         """)
+
+
+def test_in_instrument_range_violin():
+    staff = abjad.Staff("gqf4 g4 g''''4 gqs''''4 <g g''''>4 <g gqs''''>4")
+    violin = abjad.Violin()
+    abjad.attach(violin, staff[0])
+    results = [abjad.iterpitches.in_instrument_range(leaf, violin) for leaf in staff]
+    assert results == [False, True, True, False, True, False]
+    outside = [staff[0], staff[3], staff[5]]
+    assert list(abjad.iterpitches.iterate_out_of_range(staff)) == outside
+    assert abjad.wf.check_out_of_range_pitches(staff) == (outside, 6)
+
+
+def test_in_instrument_range_instrument_change():
+    staff = abjad.Staff("e4 e4 d4 <d e>4 <d e>4")
+    abjad.attach(abjad.Violin(), staff[0])
+    abjad.attach(abjad.ClarinetInBFlat(), staff[1])
+    abjad.attach("sounding pitch", staff[4])
+    outside = [staff[0], staff[2], staff[3]]
+    assert list(abjad.iterpitches.iterate_out_of_range(staff)) == outside
+    assert abjad.wf.check_out_of_range_pitches(staff) == (outside, 5)
