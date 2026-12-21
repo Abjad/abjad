@@ -51,3 +51,17 @@ def test_wrapper_Wrapper___copy___03():
     wrapper_2 = abjad.get.wrapper(staff_2[0], abjad.Clef)
 
     assert wrapper_2.deactivate() is True
+
+
+def test_wrapper_Wrapper_unbundle_indicator_01():
+    clef = abjad.Clef("alto")
+    wrapper = abjad.wrapper.Wrapper(indicator=clef)
+    assert wrapper.unbundle_indicator() is clef
+
+
+def test_wrapper_Wrapper_unbundle_indicator_02():
+    dynamic = abjad.Dynamic("p")
+    bundle = abjad.bundle(dynamic, r"- \tweak color #red")
+    wrapper = abjad.wrapper.Wrapper(indicator=bundle)
+    assert wrapper.unbundle_indicator() is dynamic
+    assert wrapper.indicator() is bundle

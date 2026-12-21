@@ -497,8 +497,7 @@ class Wrapper:
         """
         Unbundles indicator.
         """
-        if self.is_bundled():
-            indicator = self.indicator().indicator
-        else:
-            indicator = self.indicator()
+        indicator = self._indicator
+        if isinstance(indicator, _tweaks.Bundle):
+            return indicator.indicator
         return indicator
