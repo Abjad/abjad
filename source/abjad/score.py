@@ -287,7 +287,7 @@ class Component:
                 continue
             for wrapper in component._dependent_wrappers[:]:
                 if wrapper.component() is self:
-                    component._dependent_wrappers.remove(wrapper)
+                    component._remove_dependent_wrapper(wrapper)
         if self._parent is not None:
             self._parent._components.remove(self)
         self._parent = None
@@ -2792,6 +2792,7 @@ class Context(Container):
         "_lilypond_type",
         "_consists_commands",
         "_dependent_wrappers",
+        "_dependent_wrapper_cache",
         "_remove_commands",
     )
 
@@ -2832,6 +2833,7 @@ class Context(Container):
     ) -> None:
         self._consists_commands: list[str] = []
         self._dependent_wrappers: list = []
+        self._dependent_wrapper_cache: dict[type, tuple] | None = None
         self._remove_commands: list[str] = []
         self.set_lilypond_type(lilypond_type)
         Container.__init__(
@@ -2863,6 +2865,14 @@ class Context(Container):
             parameters.append(f"simultaneous={self.simultaneous()!r}")
         string = ", ".join(parameters)
         return f"{type(self).__name__}({string})"
+
+    def _append_dependent_wrapper(self, wrapper):
+        self._dependent_wrappers.append(wrapper)
+        self._dependent_wrapper_cache = None
+
+    def _remove_dependent_wrapper(self, wrapper):
+        self._dependent_wrappers.remove(wrapper)
+        self._dependent_wrapper_cache = None
 
     def _format_closing_site(self, contributions):
         result = []

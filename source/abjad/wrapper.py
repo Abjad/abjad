@@ -177,7 +177,7 @@ class Wrapper:
         self._unbind_effective_context()
         if correct_effective_context is not None:
             if self not in correct_effective_context._dependent_wrappers:
-                correct_effective_context._dependent_wrappers.append(self)
+                correct_effective_context._append_dependent_wrapper(self)
         self._effective_context = correct_effective_context
         self._update_effective_context()
         indicator = self.unbundle_indicator()
@@ -299,7 +299,7 @@ class Wrapper:
             self._effective_context is not None
             and self in self._effective_context._dependent_wrappers
         ):
-            self._effective_context._dependent_wrappers.remove(self)
+            self._effective_context._remove_dependent_wrapper(self)
         self._effective_context = None
 
     def _update_effective_context(self) -> None:
@@ -315,7 +315,7 @@ class Wrapper:
             self._bind_effective_context(correct_effective_context)
         if correct_effective_context is not None:
             if self not in correct_effective_context._dependent_wrappers:
-                correct_effective_context._dependent_wrappers.append(self)
+                correct_effective_context._append_dependent_wrapper(self)
 
     def annotation(self) -> str | None:
         """

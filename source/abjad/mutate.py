@@ -1655,7 +1655,7 @@ def replace(argument, recipients, *, wrappers: bool = False) -> None:
                 context_name,
             )
             assert context is not None
-            context._dependent_wrappers.append(wrapper)
+            context._append_dependent_wrapper(wrapper)
 
 
 def scale(argument, multiplier) -> None:

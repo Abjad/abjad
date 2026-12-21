@@ -14,6 +14,40 @@ from . import wrapper as _wrapper
 _dummy = _parentage
 
 
+# Keep arbitrary user types out of the cache and out of pickled scores.
+_CACHED_PROTOTYPES = (
+    _instruments.Instrument,
+    _indicators.Clef,
+    _indicators.ShortInstrumentName,
+    _indicators.MetronomeMark,
+    _indicators.StartBeam,
+    _indicators.StopBeam,
+)
+
+
+def _dependent_wrapper_candidates(context: _score.Context, prototype):
+    wrappers = context._dependent_wrappers
+    if (
+        not wrappers
+        or type(prototype) is not type
+        or prototype not in _CACHED_PROTOTYPES
+    ):
+        return wrappers
+    # Older pickles have no cache slot value. Cache membership only, in original
+    # order. Offsets, command and attribute filters are evaluated on every query.
+    cache = getattr(context, "_dependent_wrapper_cache", None)
+    if cache is None:
+        cache = context._dependent_wrapper_cache = {}
+    if prototype not in cache:
+        cache[prototype] = tuple(
+            wrapper
+            for wrapper in wrappers
+            if not wrapper.annotation()
+            and isinstance(wrapper.unbundle_indicator(), prototype)
+        )
+    return cache[prototype]
+
+
 def _get_duration_in_seconds(component: _score.Component) -> _duration.Duration:
     if isinstance(component, _score.Container):
         durations = [_get_duration_in_seconds(_) for _ in component]
@@ -109,7 +143,7 @@ def get_effective_wrapper(
             offset_to_wrapper.setdefault(offset, []).append(wrapper_)
         if not isinstance(component_, _score.Context):
             continue
-        for wrapper_ in component_._dependent_wrappers:
+        for wrapper_ in _dependent_wrapper_candidates(component_, prototype):
             if wrapper_.annotation():
                 continue
             if isinstance(wrapper_.unbundle_indicator(), prototype):

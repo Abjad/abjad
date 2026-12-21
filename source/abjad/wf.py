@@ -326,7 +326,7 @@ def check_orphaned_dependent_wrappers(argument) -> tuple[list, int]:
         >>> abjad.wf.check_orphaned_dependent_wrappers(voice)
         ([], 0)
 
-        >>> voice._dependent_wrappers.append(wrapper)
+        >>> voice._append_dependent_wrapper(wrapper)
         >>> assert len(voice._dependent_wrappers) == 1
         >>> assert wrapper.component() not in voice
 
