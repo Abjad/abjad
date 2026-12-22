@@ -25,6 +25,24 @@ from . import timespan as _timespan
 from . import tweaks as _tweaks
 
 
+def _matches_wrapper(wrapper, classes, objects) -> bool:
+    # Compare the attached indicator before the underlying indicator of a bundle.
+    if isinstance(wrapper, classes):
+        return True
+    for item in objects:
+        if wrapper == item:
+            return True
+    if isinstance(wrapper.unbundle_indicator(), classes):
+        return True
+    for item in objects:
+        if wrapper.indicator() == item:
+            return True
+    for item in objects:
+        if wrapper.unbundle_indicator() == item:
+            return True
+    return False
+
+
 def _indent_strings(strings):
     result = []
     for string in strings:
@@ -239,32 +257,28 @@ class Component:
             return self._timespan
 
     def _get_wrappers(self, prototype=None, *, attributes=None):
+        if not self._wrappers:
+            return []
         if prototype is None:
-            prototype = object
-        if not isinstance(prototype, tuple):
-            prototype = (prototype,)
-        prototype_objects, prototype_classes = [], []
-        for indicator_prototype in prototype:
-            if isinstance(indicator_prototype, type):
-                prototype_classes.append(indicator_prototype)
-            else:
-                prototype_objects.append(indicator_prototype)
-        prototype_objects = tuple(prototype_objects)
-        prototype_classes = tuple(prototype_classes)
-        wrappers = []
-        for wrapper in self._wrappers:
-            if wrapper.annotation():
-                continue
-            if isinstance(wrapper, prototype_classes):
-                wrappers.append(wrapper)
-            elif any(wrapper == _ for _ in prototype_objects):
-                wrappers.append(wrapper)
-            elif isinstance(wrapper.unbundle_indicator(), prototype_classes):
-                wrappers.append(wrapper)
-            elif any(wrapper.indicator() == _ for _ in prototype_objects):
-                wrappers.append(wrapper)
-            elif any(wrapper.unbundle_indicator() == _ for _ in prototype_objects):
-                wrappers.append(wrapper)
+            wrappers = [
+                wrapper for wrapper in self._wrappers if not wrapper.annotation()
+            ]
+        else:
+            if not isinstance(prototype, tuple):
+                prototype = (prototype,)
+            objects, prototype_classes = [], []
+            for item in prototype:
+                if isinstance(item, type):
+                    prototype_classes.append(item)
+                else:
+                    objects.append(item)
+            classes = tuple(prototype_classes)
+            wrappers = [
+                wrapper
+                for wrapper in self._wrappers
+                if not wrapper.annotation()
+                and _matches_wrapper(wrapper, classes, objects)
+            ]
         if attributes is not None:
             wrappers_ = []
             for wrapper in wrappers:
