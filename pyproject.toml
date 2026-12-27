@@ -43,7 +43,7 @@ dev = [
     "pytest-helpers-namespace==2021.12.29",
     "setuptools==84.2.1",
     "sphinx==9.2.0",
-    "sphinx-rtd-theme==3.1.0",
+    "sphinx-rtd-theme==3.1.1",
     "sphinx-toggleprompt==0.6.0",
     "twine==7.0.0",
     "uqbar>=0.10.5"
