@@ -45,7 +45,8 @@ dev = [
     "sphinx==9.2.0",
     "sphinx-rtd-theme==3.1.0",
     "sphinx-toggleprompt==0.6.0",
-    "twine==7.0.0"
+    "twine==7.0.0",
+    "uqbar>=0.10.5"
 ]
 
 [project.urls]
