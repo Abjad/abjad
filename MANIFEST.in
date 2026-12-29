@@ -1,0 +1,3 @@
+include conftest.py
+include tests/conftest.py
+recursive-include tests/roots *.py *.rst .gitignore

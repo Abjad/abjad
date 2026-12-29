@@ -78,13 +78,13 @@ markers = "sphinx"
 testpaths = ["tests", "source"]
 
 [tool.setuptools]
-include-package-data = true
-packages = ["abjad"]
+include-package-data = false
 package-dir = { "" = "source" }
 
-[tool.setuptools.package-data]
-"*" = ["LICENSE", "README.rst", "conftest.py"]
-"abjad" = ["**/*"]
+[tool.setuptools.packages.find]
+where = ["source"]
+include = ["abjad", "abjad.*"]
+namespaces = false
 
-[tool.setuptools.exclude-package-data]
-"*" = ["docs/*"]
+[tool.setuptools.package-data]
+abjad = ["py.typed", "scm/*.ily"]
