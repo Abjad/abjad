@@ -11,6 +11,7 @@ import os
 import pathlib
 import pstats
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -58,6 +59,12 @@ class AbjadGrapher(uqbar.graphs.Grapher):
 class LilyPondIO:
     """
     LilyPond IO.
+
+    Set ``render_prefix`` to a literal filename stem, such as ``section.01``,
+    or leave it unset to generate a name. Abjad appends extensions to the
+    entire stem. Use ``output_directory`` for the destination directory.
+    Empty strings, path separators, null characters and trailing periods
+    are invalid.
     """
 
     def __init__(
@@ -73,7 +80,7 @@ class LilyPondIO:
         string=None,
         **keywords,
     ):
-        self.flags = flags or []
+        self.flags = [] if flags is None else flags
         self.illustrable = illustrable
         self.keywords = keywords
         self.output_directory = output_directory
@@ -86,29 +93,46 @@ class LilyPondIO:
     def __call__(self):
         with _contextmanagers.Timer() as format_timer:
             string = self.string or self.lilypond_format()
-        format_time = format_timer.elapsed_time
+        format_time = format_timer.elapsed_time()
         if self.render_prefix is None:
             render_prefix = self.timestamp_checksum_render_prefix(string)
         else:
             render_prefix = self.render_prefix
-        render_directory = self.render_directory()
-        input_path = (render_directory / render_prefix).with_suffix(".ly")
-        self.persist_string(string, input_path)
-        lilypond_path = self.lilypond_path()
-        if self.should_copy_stylesheets:
-            self.copy_stylesheets(render_directory)
-        render_command = self.render_command(input_path, lilypond_path)
-        with _contextmanagers.Timer() as render_timer:
-            log, success = self.run_command(render_command)
-        render_time = render_timer.elapsed_time
-        if self.should_persist_log:
-            self.persist_log(log, input_path.with_suffix(".log"))
-        output_directory = pathlib.Path(
-            self.output_directory or self.abjad_output_directory()
-        )
-        output_paths = self.migrate_assets(
-            render_prefix, render_directory, output_directory
-        )
+        if not isinstance(render_prefix, str):
+            raise TypeError("render_prefix must be a string or None.")
+        if (
+            not render_prefix
+            or render_prefix.endswith(".")
+            or any(char in render_prefix for char in ("/", "\\", "\x00"))
+            or pathlib.PureWindowsPath(render_prefix).drive
+        ):
+            raise ValueError(f"Invalid render_prefix: {render_prefix!r}")
+        with self.render_directory() as directory:
+            render_directory = pathlib.Path(directory)
+            input_path = render_directory / f"{render_prefix}.ly"
+            stylesheets = []
+            if self.should_copy_stylesheets:
+                self.copy_stylesheets(render_directory)
+                # The source takes precedence over a stylesheet with the same name.
+                input_path.unlink(missing_ok=True)
+                stylesheets = list(render_directory.iterdir())
+            self.persist_string(string, input_path)
+            lilypond_path = self.lilypond_path()
+            render_command = self.render_command(input_path, lilypond_path)
+            with _contextmanagers.Timer() as render_timer:
+                log, success = self.run_command(render_command)
+            render_time = render_timer.elapsed_time()
+            if self.should_persist_log:
+                self.persist_log(log, input_path.with_suffix(".log"))
+            output_directory = pathlib.Path(
+                self.output_directory or self.abjad_output_directory()
+            )
+            # Keep supporting inputs out of the prefix-based asset selection.
+            for stylesheet in stylesheets:
+                stylesheet.unlink(missing_ok=True)
+            output_paths = self.migrate_assets(
+                render_prefix, render_directory, output_directory
+            )
         openable_paths = []
         for output_path in self.openable_paths(output_paths):
             openable_paths.append(output_path)
@@ -144,14 +168,7 @@ class LilyPondIO:
         """
         Gets LilyPond path.
         """
-        lilypond_path = configuration["lilypond_path"]
-        if not lilypond_path:
-            lilypond_paths = find_executable("lilypond")
-            if lilypond_paths:
-                lilypond_path = lilypond_paths[0]
-            else:
-                lilypond_path = "lilypond"
-        return lilypond_path
+        return configuration.lilypond_path()
 
     def migrate_assets(
         self, render_prefix, render_directory, output_directory
@@ -196,25 +213,25 @@ class LilyPondIO:
         """
         input_path.write_text(string)
 
-    def render_command(self, input_path, lilypond_path) -> str:
+    def render_command(self, input_path, lilypond_path) -> list[str]:
         """
-        Gets render command.
+        Gets render command as an argument list.
         """
         parts = [
             str(lilypond_path),
-            *self.flags,
+            *_normalize_lilypond_flags(self.flags),
             "-dno-point-and-click",
             "-o",
             str(input_path.with_suffix("")),
             str(input_path),
         ]
-        return " ".join(parts)
+        return parts
 
-    def render_directory(self):
+    def render_directory(self) -> tempfile.TemporaryDirectory[str]:
         """
-        Gets render directory.
+        Returns a temporary render directory context manager.
         """
-        return pathlib.Path(tempfile.mkdtemp())
+        return tempfile.TemporaryDirectory()
 
     def run_command(self, command):
         """
@@ -222,11 +239,10 @@ class LilyPondIO:
         """
         completed_process = subprocess.run(
             command,
-            shell=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
         )
-        text = completed_process.stdout.decode("utf-8")
+        text = completed_process.stdout.decode("utf-8", errors="replace")
         success = completed_process.returncode == 0
         return text, success
 
@@ -666,9 +682,17 @@ def graph(
     return None
 
 
-def show(illustrable, *, flags: str = "", return_timing: bool = False, **keywords):
+def show(
+    illustrable,
+    *,
+    flags: str | collections.abc.Sequence[str] = "",
+    return_timing: bool = False,
+    **keywords,
+):
     r"""
     Shows ``illustrable``.
+
+    String flags use POSIX quoting. Sequence items pass as individual arguments.
 
     Makes LilyPond input files and output PDF.
 
@@ -695,7 +719,7 @@ def show(illustrable, *, flags: str = "", return_timing: bool = False, **keyword
             c'4
 
     """
-    illustrator = Illustrator(illustrable, flags=flags.split(), **keywords)
+    illustrator = Illustrator(illustrable, flags=flags, **keywords)
     result = illustrator()
     if not result:
         return
@@ -973,48 +997,46 @@ def run_command(command: str) -> list[str]:
     return lines
 
 
+def _normalize_lilypond_flags(flags: str | collections.abc.Sequence[str]) -> list[str]:
+    if isinstance(flags, str):
+        return shlex.split(flags)
+    if not isinstance(flags, collections.abc.Sequence) or not all(
+        isinstance(flag, str) for flag in flags
+    ):
+        raise TypeError("flags must be a string or a sequence of strings.")
+    return list(flags)
+
+
 def run_lilypond(
-    ly_path: str,
+    ly_path: str | pathlib.Path,
     *,
-    flags: str = "",
+    flags: str | collections.abc.Sequence[str] = "",
     lilypond_log_file_path: pathlib.Path | None = None,
 ) -> int:
     """
-    Runs LilyPond on ``ly_path``.
+    Runs LilyPond on ``ly_path`` and returns its integer exit code.
 
-    Writes redirected output of Unix ``date`` to top line of LilyPond log file.
+    Supply one argument per sequence element, including any spaces in
+    filenames. String flags use POSIX quoting rules. No shell is invoked.
 
-    Then appends redirected output of LilyPond output to the LilyPond log file.
+    Writes a timestamp followed by combined standard output and standard
+    error to the specified log or Abjad's default LilyPond log. A nonzero
+    exit code indicates failure. Errors starting the process propagate.
     """
-    lilypond_path = configuration["lilypond_path"]
-    if lilypond_path is not None:
-        assert isinstance(lilypond_path, str), repr(lilypond_path)
-    if not lilypond_path:
-        lilypond_paths = find_executable("lilypond")
-        if lilypond_paths:
-            lilypond_path = str(lilypond_paths[0])
-        else:
-            lilypond_path = "lilypond"
+    lilypond_path = configuration.lilypond_path()
     if lilypond_log_file_path is None:
         lilypond_log_file_path = configuration.lilypond_log_file_path()
-    ly_path_ = pathlib.Path(ly_path)
-    # command = "{} {} -dbackend=cairo -dno-point-and-click --output={} {}"
-    command = "{} {} -dno-point-and-click --output={} {}"
-    command = command.format(lilypond_path, flags, ly_path_.with_suffix(""), ly_path)
-    process = subprocess.Popen(
-        command,
-        shell=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-    )
-    subprocess_output, _ = process.communicate()
-    subprocess_output_string = subprocess_output.decode(errors="ignore")
-    exit_code = process.returncode
+    path = pathlib.Path(ly_path)
+    command = [
+        lilypond_path,
+        *_normalize_lilypond_flags(flags),
+        "-dno-point-and-click",
+        f"--output={path.with_suffix('')}",
+        str(path),
+    ]
+    process = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     date = datetime.datetime.now().strftime("%c")
-    with open(lilypond_log_file_path, "w") as file_pointer:
+    with open(lilypond_log_file_path, "w", encoding="utf-8") as file_pointer:
         print(date, file=file_pointer)
-        print(subprocess_output_string, file=file_pointer)
-    postscript_path = ly_path_.with_suffix(".ps")
-    if postscript_path.is_file():
-        postscript_path.unlink()
-    return exit_code
+        print(process.stdout.decode(errors="replace"), file=file_pointer)
+    return process.returncode

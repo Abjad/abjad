@@ -5,6 +5,8 @@ Configuration.
 import configparser
 import os
 import pathlib
+import re
+import shutil
 import subprocess
 import tempfile
 import time
@@ -40,7 +42,7 @@ class Configuration:
 
     __slots__ = ("_cached_abjad_configuration_directory", "_settings")
 
-    _lilypond_version_string: typing.ClassVar[str] = ""
+    _lilypond_versions: typing.ClassVar[dict[str, str]] = {}
 
     # TODO: move start-up logic somewhere else?
     def __init__(self):
@@ -265,15 +267,36 @@ class Configuration:
         """
         return self.abjad_output_directory() / "lilypond.log"
 
+    def lilypond_path(self) -> str:
+        """
+        Gets the configured LilyPond executable or discovers it on PATH.
+
+        Leaves an unresolved name or path intact so that launching it raises
+        the operating system's error instead of selecting another installation.
+        """
+        executable = self["lilypond_path"] or "lilypond"
+        path = shutil.which(executable)
+        if path is None:
+            return executable
+        return os.path.abspath(path)
+
     def lilypond_version_string(self) -> str:
         """
-        Gets LilyPond version string.
+        Gets the LilyPond version, caching successful queries by executable path.
+
+        Raises RuntimeError for an unrecognized version banner. Errors starting
+        LilyPond and nonzero exit statuses propagate from subprocess.run().
         """
-        if self._lilypond_version_string != "":
-            return self._lilypond_version_string
-        command = ["lilypond", "--version"]
-        proc = subprocess.run(command, stdout=subprocess.PIPE)
-        assert proc.stdout is not None
-        lilypond_version_string = proc.stdout.decode().split()[2]
-        Configuration._lilypond_version_string = lilypond_version_string
-        return lilypond_version_string
+        path = self.lilypond_path()
+        if path in self._lilypond_versions:
+            return self._lilypond_versions[path]
+        proc = subprocess.run([path, "--version"], capture_output=True, check=True)
+        banner = proc.stdout.decode("utf-8", errors="replace").partition("\n")[0]
+        match = re.match(r"GNU LilyPond ([0-9]+\.[0-9]+\.[0-9]+)(?=\s|$)", banner)
+        if match is None:
+            raise RuntimeError(
+                f"Unrecognized LilyPond version from {path!r}: {banner!r}"
+            )
+        version = match.group(1)
+        self._lilypond_versions[path] = version
+        return version
