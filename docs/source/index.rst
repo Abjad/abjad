@@ -51,6 +51,7 @@ Welcome
     appendices/best-practices
     appendices/changes
     appendices/community
+    appendices/sharing-abjad
     appendices/configuration
     appendices/developer-installation
     appendices/lilypond-context-concatenation

@@ -1,18 +1,17 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "abjad"
 version = "3.31"
 description = "Abjad is a Python API for building LilyPond files."
-license = { text = "MIT" }
+license-files = ["LICENSE"]
 readme = "README.rst"
 requires-python = ">=3.14"
 keywords = ["lilypond", "music composition", "music notation"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
-    "License :: OSI Approved :: GNU General Public License (GPL)",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
     "Topic :: Artistic Software"
@@ -30,6 +29,10 @@ email = "trevor.baca@gmail.com"
 [[project.authors]]
 name = "Joséphine Wolf Oberholtzer"
 email = "josephine.wolf.oberholtzer@gmail.com"
+
+[[project.maintainers]]
+name = "Trevor Bača"
+email = "trevor.baca@gmail.com"
 
 [project.optional-dependencies]
 dev = [

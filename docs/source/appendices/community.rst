@@ -27,6 +27,9 @@ the example of our friends at `music21
 
 ----
 
+Trevor Bača maintains Abjad. See :doc:`sharing-abjad` for our approach
+to artistic independence and sharing improvements.
+
 Visit Abjad's GitHub repository here:
 
 https://github.com/Abjad/abjad

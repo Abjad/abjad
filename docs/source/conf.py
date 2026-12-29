@@ -12,7 +12,7 @@ version = match.group(1) if match else "unknown"
 
 autodoc_member_order = "groupwise"
 
-copyright = "2008-2025, Trevor Bača & Joséphine Oberholtzer."
+copyright = "2008-2027, Trevor Bača & Joséphine Oberholtzer."
 
 extensions = [
     "abjad.ext.sphinx",
