@@ -477,20 +477,6 @@ def _normalize_ly(path):
     return lines
 
 
-def _ensure_directory_existence(directory):
-    if not directory:
-        directory = "."
-    if not os.path.isdir(directory):
-        lines = []
-        line = f"Attention: {directory!r} does not exist on your system."
-        lines.append(line)
-        lines.append("Abjad will now create it to store all output files.")
-        lines.append("Press any key to continue.")
-        message = "\n".join(lines)
-        input(message)
-        os.makedirs(directory)
-
-
 def _read_from_pipe(pipe):
     lines = []
     string = pipe.read()

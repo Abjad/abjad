@@ -1,5 +1,5 @@
 """
-Functions to persist LilyPond files to disk.
+Write LilyPond source and render it to disk.
 """
 
 import os
@@ -15,6 +15,53 @@ from . import lilypondfile as _lilypondfile
 from . import tag as _tag
 
 
+def _validate_keywords(
+    function_name: str,
+    argument: object,
+    keywords: dict[str, object],
+    illustrate_function: object = None,
+) -> None:
+    replacements = {}
+    if function_name != "as_midi":
+        replacements["tags"] = "keep_tags"
+    if function_name != "as_ly":
+        replacements["flags"] = "lilypond_flags"
+    for old, new in replacements.items():
+        if old in keywords:
+            raise TypeError(
+                f"{function_name}() no longer accepts {old!r}. Use {new!r}."
+            )
+    if isinstance(argument, _lilypondfile.LilyPondFile):
+        unused = set(keywords)
+        if function_name == "as_midi":
+            # as_midi forwards keep_tags to as_ly when writing the score.
+            unused.discard("keep_tags")
+        if illustrate_function is not None:
+            unused.add("illustrate_function")
+        if unused:
+            names = ", ".join(sorted(unused))
+            raise TypeError(
+                f"{function_name}() can not use illustration options with "
+                f"a LilyPondFile: {names}"
+            )
+
+
+def _validate_path(
+    name: str, value: str | os.PathLike[str] | None, *suffixes: str
+) -> pathlib.Path:
+    expected = " or ".join(suffixes)
+    if value is None:
+        raise ValueError(f"{name} requires a filename ending in {expected}.")
+    text = os.fspath(value)
+    if not isinstance(text, str):
+        raise TypeError(f"{name} must be a text path.")
+    # Check the final component before Path strips a trailing slash or "/.".
+    filename = os.path.basename(text)
+    if "\x00" in text or pathlib.Path(filename).suffix not in suffixes:
+        raise ValueError(f"{name} must end in {expected}: {text!r}")
+    return pathlib.Path(os.path.expanduser(text))
+
+
 def as_ly(
     argument,
     ly_file_path,
@@ -22,30 +69,48 @@ def as_ly(
     illustrate_function=None,
     keep_tags=False,
     **illustrate_keywords,
-):
+) -> float:
     """
-    Persists ``argument`` as LilyPond file.
+    Writes LilyPond source to a ``.ly`` or ``.ily`` file.
 
-    Returns Abjad formatting time in seconds.
+    Supply a string or text path-like object with a lowercase extension. Each
+    function expands a leading tilde and creates missing parent directories.
+    An invalid path type raises ``TypeError``. A missing filename or invalid
+    extension raises ``ValueError``. Filesystem errors propagate to the caller.
+
+    Returns the formatting time in seconds. Set ``keep_tags=True`` to retain
+    Abjad tags. Illustration options apply only when the argument needs
+    illustration. Passing them with an existing LilyPond file raises
+    ``TypeError``.
+
+    ..  container:: example
+
+        >>> import pathlib
+        >>> import tempfile
+        >>> with tempfile.TemporaryDirectory() as directory:
+        ...     path = pathlib.Path(directory) / "parts" / "music.ily"
+        ...     seconds = abjad.persist.as_ly(abjad.Staff("r4"), path)
+        ...     written = path.is_file()
+        ...
+        >>> seconds >= 0 and written
+        True
     """
+    _validate_keywords("as_ly", argument, illustrate_keywords, illustrate_function)
+    path = _validate_path("ly_file_path", ly_file_path, ".ly", ".ily")
     if isinstance(argument, _lilypondfile.LilyPondFile):
         lilypond_file = argument
     elif illustrate_function is not None:
         lilypond_file = illustrate_function(**illustrate_keywords)
     else:
         lilypond_file = _illustrators.illustrate(argument, **illustrate_keywords)
-    assert ly_file_path is not None, repr(ly_file_path)
-    ly_file_path = str(ly_file_path)
-    ly_file_path = os.path.expanduser(ly_file_path)
     timer = _contextmanagers.Timer()
     with timer:
         string = lilypond_file._get_lilypond_format()
     if not keep_tags:
         string = _tag.remove_tags(string)
     abjad_formatting_time = timer.elapsed_time()
-    directory = os.path.dirname(ly_file_path)
-    _io._ensure_directory_existence(directory)
-    with open(ly_file_path, "w") as file_pointer:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w") as file_pointer:
         print(string, file=file_pointer)
     return abjad_formatting_time
 
@@ -56,21 +121,43 @@ def as_midi(
     *,
     lilypond_flags: str = "",
     **illustrate_keywords,
-):
+) -> tuple[float, float, int]:
     """
-    Persists ``argument`` as MIDI file.
+    Runs LilyPond on a score with a ``.midi`` or ``.mid`` destination.
 
-    Returns a 3-tuple of Abjad formatting time, LilyPond rendering time and exit code.
+    Returns formatting time and rendering time in seconds, followed by
+    LilyPond's integer exit code. Include a MIDI block in the score.
+    The requested path supplies the stem. LilyPond determines the actual
+    output suffix.
+
+    See :func:`abjad.persist.as_ly` for path requirements and exceptions.
+    The intermediate ``.ly`` file remains beside the requested output.
+    Pass renderer options with ``lilypond_flags``. Zero means LilyPond
+    reported success. Check the output separately when a file is required.
+
+    ..  container:: example
+
+        >>> import pathlib
+        >>> import tempfile
+        >>> score = abjad.Score([abjad.Staff("r1")])
+        >>> block = abjad.Block("score", items=[score, abjad.Block("midi")])
+        >>> file = abjad.LilyPondFile([block])
+        >>> with tempfile.TemporaryDirectory() as directory:
+        ...     path = pathlib.Path(directory) / "score.midi"
+        ...     formatting, rendering, code = abjad.persist.as_midi(file, path)
+        ...     written = path.is_file() or path.with_suffix(".mid").is_file()
+        ...
+        >>> code == 0 and written
+        True
     """
+    _validate_keywords("as_midi", argument, illustrate_keywords)
+    path = _validate_path("midi_file_path", midi_file_path, ".midi", ".mid")
     if isinstance(argument, _lilypondfile.LilyPondFile) and "score" in argument:
         lilypond_file = argument
     else:
         lilypond_file = _illustrators.illustrate(argument, **illustrate_keywords)
     assert "score" in lilypond_file, repr(lilypond_file)
-    assert midi_file_path is not None, repr(midi_file_path)
-    midi_file_path = os.path.expanduser(midi_file_path)
-    midi_file_path = pathlib.Path(midi_file_path)
-    ly_file_path = str(midi_file_path.with_suffix(".ly"))
+    ly_file_path = str(path.with_suffix(".ly"))
     abjad_formatting_time = as_ly(argument, ly_file_path, **illustrate_keywords)
     timer = _contextmanagers.Timer()
     with timer:
@@ -87,20 +174,37 @@ def as_pdf(
     illustrate_function=None,
     keep_tags=False,
     **illustrate_keywords,
-):
+) -> tuple[float, float, int]:
     """
-    Persists ``argument`` as PDF.
+    Renders a PDF with an explicit ``.pdf`` destination.
 
-    Returns a 3-tuple of Abjad formatting time, LilyPond rendering time and exit code.
+    Returns formatting time and rendering time in seconds, followed by
+    LilyPond's integer exit code. Set ``keep_tags=True`` to retain Abjad
+    tags in the intermediate source.
+
+    See :func:`abjad.persist.as_ly` for path requirements and exceptions.
+    The intermediate ``.ly`` file remains beside the requested output.
+    Pass renderer options with ``lilypond_flags``. Zero means LilyPond
+    reported success. Check the output separately when a file is required.
+
+    ..  container:: example
+
+        >>> import pathlib
+        >>> import tempfile
+        >>> staff = abjad.Staff("r1")
+        >>> with tempfile.TemporaryDirectory() as directory:
+        ...     path = pathlib.Path(directory) / "score.pdf"
+        ...     formatting, rendering, code = abjad.persist.as_pdf(staff, path)
+        ...     written = path.is_file()
+        ...
+        >>> code == 0 and written
+        True
+        >>> formatting >= 0 and rendering >= 0
+        True
     """
-    if pdf_file_path is None:
-        raise ValueError("pdf_file_path must have a '.pdf' extension.")
-    pdf_file_path = os.path.expanduser(str(pdf_file_path))
-    if pathlib.Path(pdf_file_path).suffix != ".pdf":
-        raise ValueError(
-            f"pdf_file_path must have a '.pdf' extension: {pdf_file_path!r}"
-        )
-    ly_file_path = str(pathlib.Path(pdf_file_path).with_suffix(".ly"))
+    _validate_keywords("as_pdf", argument, illustrate_keywords, illustrate_function)
+    path = _validate_path("pdf_file_path", pdf_file_path, ".pdf")
+    ly_file_path = str(path.with_suffix(".ly"))
     abjad_formatting_time = as_ly(
         argument,
         ly_file_path,
@@ -125,21 +229,39 @@ def as_png(
     resolution=False,
     keep_tags: bool = False,
     **illustrate_keywords,
-):
+) -> tuple[tuple[str, ...], float, float, int]:
     """
-    Persists ``argument`` as PNG.
+    Renders one or more images with an explicit ``.png`` destination.
 
-    Autogenerates file path when ``png_file_path`` is none.
+    Returns a tuple of path strings, formatting time and rendering time
+    in seconds, and LilyPond's integer exit code. The principal image
+    comes first when present, then numbered pages in numerical order,
+    other images in filename order and the preview last. A nonzero exit
+    code leaves destination images unchanged and returns empty paths.
 
-    Returns output path(s), elapsed formatting time and elapsed rendering time.
+    See :func:`abjad.persist.as_ly` for path requirements and exceptions.
+    The intermediate ``.ly`` file remains beside the requested output.
+    Pass renderer options with ``lilypond_flags``. Zero means LilyPond
+    reported success. Check the output separately when a file is required.
+
+    ..  container:: example
+
+        >>> import pathlib
+        >>> import tempfile
+        >>> staff = abjad.Staff("r1")
+        >>> with tempfile.TemporaryDirectory() as directory:
+        ...     path = pathlib.Path(directory) / "score.png"
+        ...     result = abjad.persist.as_png(staff, path)
+        ...     paths, formatting, rendering, code = result
+        ...     written = [pathlib.Path(name).is_file() for name in paths]
+        ...
+        >>> code == 0 and paths == (str(path),) and written == [True]
+        True
     """
+    _validate_keywords("as_png", argument, illustrate_keywords, illustrate_function)
+    path = _validate_path("png_file_path", png_file_path, ".png")
     assert isinstance(lilypond_flags, str), repr(lilypond_flags)
-    if png_file_path is not None:
-        png_file_path = os.path.expanduser(png_file_path)
-        without_extension = os.path.splitext(png_file_path)[0]
-        ly_file_path = f"{without_extension}.ly"
-    else:
-        ly_file_path = None
+    ly_file_path = str(path.with_suffix(".ly"))
     abjad_formatting_time = as_ly(
         argument,
         ly_file_path,
@@ -147,42 +269,35 @@ def as_png(
         keep_tags=keep_tags,
         **illustrate_keywords,
     )
-    assert isinstance(ly_file_path, str)
-    original_directory = os.path.split(ly_file_path)[0]
-    original_ly_file_path = ly_file_path
-    temporary_directory = tempfile.mkdtemp()
-    assert isinstance(temporary_directory, str)
-    temporary_ly_file_path = os.path.join(
-        temporary_directory, os.path.split(ly_file_path)[1]
-    )
-    shutil.copy(original_ly_file_path, temporary_ly_file_path)
     if preview:
         lilypond_flags += " -dpreview"
     if resolution and isinstance(resolution, int):
         lilypond_flags += f" -dresolution={resolution}"
-    timer = _contextmanagers.Timer()
-    with timer:
-        exit_code = _io.run_lilypond(temporary_ly_file_path, flags=lilypond_flags)
-    lilypond_rendering_time = timer.elapsed_time()
+
+    def sort_key(name: str) -> tuple[int, int, str]:
+        if name == path.name:
+            return (0, 0, name)
+        if name == f"{path.stem}.preview.png":
+            return (3, 0, name)
+        match = re.search(r"-page([0-9]+)\.png\Z", name)
+        if match:
+            return (1, int(match[1]), name)
+        return (2, 0, name)
+
     png_file_paths = []
-    for file_name in os.listdir(temporary_directory):
-        if not file_name.endswith(".png"):
-            continue
-        source_png_file_path = os.path.join(temporary_directory, file_name)
-        target_png_file_path = os.path.join(original_directory, file_name)
-        shutil.move(source_png_file_path, target_png_file_path)
-        png_file_paths.append(target_png_file_path)
-    shutil.rmtree(temporary_directory)
-    if 1 < len(png_file_paths) and preview is False:
-        _png_page_pattern = re.compile(r".+page(\d+)\.png")
-
-        def _key(path):
-            match = _png_page_pattern.match(path)
-            assert match is not None
-            group = match.groups()[0]
-            return group
-
-        png_file_paths.sort(key=_key)
+    with tempfile.TemporaryDirectory() as directory:
+        temporary_ly_file_path = os.path.join(directory, path.with_suffix(".ly").name)
+        shutil.copy(ly_file_path, temporary_ly_file_path)
+        timer = _contextmanagers.Timer()
+        with timer:
+            exit_code = _io.run_lilypond(temporary_ly_file_path, flags=lilypond_flags)
+        lilypond_rendering_time = timer.elapsed_time()
+        if exit_code == 0:
+            names = (name for name in os.listdir(directory) if name.endswith(".png"))
+            for name in sorted(names, key=sort_key):
+                target = str(path.parent / name)
+                shutil.move(os.path.join(directory, name), target)
+                png_file_paths.append(target)
     return (
         tuple(png_file_paths),
         abjad_formatting_time,

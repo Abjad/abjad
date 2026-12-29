@@ -129,20 +129,17 @@ def test_as_png_uses_new_keyword_names_and_task_local_temporary_files(
     illustrated_keywords = {}
     render_calls = []
     temporary_directory = tmp_path / "png-render"
+    temporary_directory.mkdir()
 
     def illustrate(**keywords):
         illustrated_keywords.update(keywords)
         return _score_file(tagged=True)
 
-    def make_temporary_directory():
-        temporary_directory.mkdir()
-        return str(temporary_directory)
-
     def run_lilypond(ly_path, *, flags):
         render_calls.append((ly_path, flags))
         return 11
 
-    monkeypatch.setattr(abjad.persist.tempfile, "mkdtemp", make_temporary_directory)
+    monkeypatch.setattr(abjad.persist.tempfile, "tempdir", str(temporary_directory))
     monkeypatch.setattr(abjad.persist._io, "run_lilypond", run_lilypond)
     result = abjad.persist.as_png(
         object(),
@@ -162,7 +159,7 @@ def test_as_png_uses_new_keyword_names_and_task_local_temporary_files(
     assert illustrated_keywords == {"synthetic_option": "value"}
     assert render_calls[0][0].startswith(str(temporary_directory))
     assert render_calls[0][1] == "--png -dpreview -dresolution=144"
-    assert not temporary_directory.exists()
+    assert not list(temporary_directory.iterdir())
     assert "%! SYNTHETIC" in (tmp_path / "score.ly").read_text(encoding="utf-8")
 
 
@@ -174,3 +171,102 @@ def test_lilypond_uses_keep_keyword_names():
     lilypond = abjad.lilypond(note, keep_site_comments=True, keep_tags=True)
 
     assert "%! SYNTHETIC" in lilypond
+
+
+@pytest.fixture
+def persistence_calls(monkeypatch):
+    calls = []
+    illustrate = abjad.persist._illustrators.illustrate
+
+    def record_illustration(*args, **kwargs):
+        calls.append("illustrate")
+        return illustrate(*args, **kwargs)
+
+    def record_render(*args, **kwargs):
+        calls.append("render")
+        return 0
+
+    monkeypatch.setattr(abjad.persist._illustrators, "illustrate", record_illustration)
+    monkeypatch.setattr(abjad.persist._io, "run_lilypond", record_render)
+    return calls
+
+
+@pytest.mark.parametrize(
+    "extension, old, new",
+    [
+        ("ly", "tags", "keep_tags"),
+        ("pdf", "tags", "keep_tags"),
+        ("pdf", "flags", "lilypond_flags"),
+        ("png", "tags", "keep_tags"),
+        ("png", "flags", "lilypond_flags"),
+        ("midi", "flags", "lilypond_flags"),
+    ],
+)
+@pytest.mark.parametrize("case", ["file", "component", "custom", "mixed"])
+def test_reject_obsolete_persistence_keyword(
+    extension, old, new, case, persistence_calls, monkeypatch, tmp_path
+):
+    def custom_illustration(*args, **kwargs):
+        persistence_calls.append("custom")
+        return _score_file(tagged=True)
+
+    persist = getattr(abjad.persist, f"as_{extension}")
+    options = {old: True if old == "tags" else "--obsolete"}
+    argument = _score_file(tagged=True)
+    if case == "component":
+        argument = abjad.Note("c'4")
+    elif case == "custom":
+        argument = object()
+        if extension == "midi":
+            # MIDI delegates to the default illustrator without a callback parameter.
+            monkeypatch.setattr(
+                abjad.persist._illustrators, "illustrate", custom_illustration
+            )
+        else:
+            options["illustrate_function"] = custom_illustration
+    elif case == "mixed":
+        options[new] = False if old == "tags" else "--current"
+    path = tmp_path / f"score.{extension}"
+    with pytest.raises(TypeError) as exc:
+        persist(argument, path, **options)
+    assert persistence_calls == []
+    assert not list(tmp_path.iterdir())
+    message = str(exc.value)
+    assert persist.__name__ in message
+    assert f"'{old}'" in message
+    assert new in message
+
+
+@pytest.mark.parametrize("extension", ["ly", "pdf", "png", "midi"])
+def test_reject_unused_illustration_keyword_on_file(
+    extension, persistence_calls, tmp_path
+):
+    persist = getattr(abjad.persist, f"as_{extension}")
+    path = tmp_path / f"score.{extension}"
+    with pytest.raises(TypeError, match="synthetic_option"):
+        persist(_score_file(), path, synthetic_option="value")
+    assert persistence_calls == []
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("old", ["tags", "site_comments"])
+def test_lilypond_rejects_obsolete_keyword(old):
+    with pytest.raises(TypeError, match=old):
+        abjad.lilypond(abjad.Note("c'4"), **{old: True})
+
+
+@pytest.mark.parametrize("extension", ["ly", "pdf", "png"])
+def test_reject_unused_illustrator_on_file(extension, persistence_calls, tmp_path):
+    persist = getattr(abjad.persist, f"as_{extension}")
+    path = tmp_path / f"score.{extension}"
+    with pytest.raises(TypeError, match="illustrate_function"):
+        persist(_score_file(), path, illustrate_function=_score_file)
+    assert persistence_calls == []
+    assert not list(tmp_path.iterdir())
+
+
+def test_as_midi_forwards_keep_tags_on_file(persistence_calls, tmp_path):
+    path = tmp_path / "score.midi"
+    abjad.persist.as_midi(_score_file(tagged=True), path, keep_tags=True)
+    assert persistence_calls == ["render"]
+    assert "%! SYNTHETIC" in path.with_suffix(".ly").read_text(encoding="utf-8")
