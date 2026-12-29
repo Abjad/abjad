@@ -1,11 +1,19 @@
 Changes
 =======
 
-..
+See the `GitHub releases <https://github.com/Abjad/abjad/releases>`_
+for release notes and contributor credits.
 
-----
+Migration guides
+----------------
 
-Use the links below for a summary changes in past releases:
+..  toctree::
+    :maxdepth: 1
+
+    timespans-4
+
+Historical releases through 3.7
+-------------------------------
 
 https://github.com/Abjad/abjad/releases/tag/v3.7 (2022-04-06)
 

@@ -21,6 +21,7 @@ Welcome
     overview/containers-basic-operations-on
     overview/containers-retrieving-by-name
     overview/containers-time-interpretation-of
+    overview/timespans
     overview/contexts-lilypond-type-of
     overview/indicators
     overview/lilypond-files-preamble-of
