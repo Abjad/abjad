@@ -1319,6 +1319,14 @@ def yield_all_compositions_of_integer(
         yield composition
 
 
+def _is_duration_or_offset(argument: object) -> bool:
+    # Import locally because duration imports math. Let both types compare against
+    # the original infinity object before it loses its type through conversion.
+    from . import duration as _duration
+
+    return isinstance(argument, _duration.Duration | _duration.Offset)
+
+
 class Infinity:
     """
     Infinity.
@@ -1380,12 +1388,16 @@ class Infinity:
         """
         Is true for all values of ``argument``.
         """
+        if _is_duration_or_offset(argument):
+            return NotImplemented
         return self._value >= argument
 
     def __gt__(self, argument: object) -> bool:
         """
         Is true for all noninfinite values of ``argument``.
         """
+        if _is_duration_or_offset(argument):
+            return NotImplemented
         return self._value > argument
 
     def __hash__(self) -> int:
@@ -1398,12 +1410,16 @@ class Infinity:
         """
         Is true when ``argument`` is infinite.
         """
+        if _is_duration_or_offset(argument):
+            return NotImplemented
         return self._value <= argument
 
     def __lt__(self, argument: object) -> bool:
         """
         Is true for no values of ``argument``.
         """
+        if _is_duration_or_offset(argument):
+            return NotImplemented
         return self._value < argument
 
     def __repr__(self) -> str:

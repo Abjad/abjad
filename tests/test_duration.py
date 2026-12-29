@@ -1,4 +1,7 @@
 import copy
+import operator
+
+import pytest
 
 import abjad
 
@@ -83,6 +86,56 @@ def test_duration_Duration___truediv__():
 
     result = abjad.Duration(3, 4) / abjad.Fraction(3, 1)
     assert result == abjad.Duration(1, 4)
+
+
+@pytest.mark.parametrize(
+    "duration",
+    [abjad.Duration(-1, 4), abjad.Duration(0), abjad.Duration(1, 4)],
+    ids=["negative", "zero", "positive"],
+)
+@pytest.mark.parametrize(
+    "bound, rank",
+    [(abjad.NegativeInfinity(), -1), (abjad.Infinity(), 1)],
+    ids=["lower", "upper"],
+)
+@pytest.mark.parametrize(
+    "reverse", [False, True], ids=["duration-first", "bound-first"]
+)
+@pytest.mark.parametrize(
+    "compare",
+    [operator.lt, operator.le, operator.gt, operator.ge, operator.eq, operator.ne],
+)
+def test_duration_infinity_comparison(duration, bound, rank, reverse, compare):
+    # All finite durations occupy rank zero between the two bounds.
+    if reverse:
+        assert compare(bound, duration) is compare(rank, 0)
+    else:
+        assert compare(duration, bound) is compare(0, rank)
+
+
+def test_duration_infinity_large_finite_values():
+    # These durations are finite even though their magnitudes exceed float range.
+    huge = abjad.Duration(10**400)
+    assert abjad.NegativeInfinity() < -huge < huge < abjad.Infinity()
+
+
+def test_duration_infinity_sort():
+    lower = abjad.NegativeInfinity()
+    upper = abjad.Infinity()
+    short = abjad.Duration(1, 4)
+    long = abjad.Duration(2**60 + 1, 2**62)
+    assert sorted([long, lower, upper, short]) == [lower, short, long, upper]
+
+
+@pytest.mark.parametrize("extreme", [min, max])
+def test_duration_infinity_timespan_extrema(extreme):
+    offset = abjad.duration.offset
+    spans = [
+        abjad.Timespan(offset(0), offset(1, 4)),
+        abjad.Timespan(start_offset=offset(1)),
+    ]
+    expected = abjad.Duration(1, 4) if extreme is min else abjad.Infinity()
+    assert extreme(span.duration() for span in spans) == expected
 
 
 def test_duration_Offset___copy__():
@@ -197,6 +250,52 @@ def test_duration_Offset___gt__():
     assert not offset_1 > offset_2
     assert offset_2 > offset_1
     assert not offset_2 > offset_2
+
+
+def test_duration_Offset_zero_displacement():
+    fraction = abjad.Fraction(1, 4)
+    plain = abjad.Offset(fraction)
+    explicit = abjad.Offset(fraction, displacement=abjad.Duration(0))
+    assert explicit == plain
+    assert explicit.displacement is None
+    assert explicit.duration() == plain.duration()
+    assert repr(explicit) == repr(plain)
+
+
+def test_duration_Offset___hash__():
+    fraction = abjad.Fraction(1, 4)
+    plain = abjad.Offset(fraction)
+    explicit = abjad.Offset(fraction, displacement=abjad.Duration(0))
+    assert hash(plain) == hash(explicit)
+    assert len({plain, explicit}) == 1
+    assert {plain: "beat"}[explicit] == "beat"
+    assert {explicit: "beat"}[plain] == "beat"
+
+
+def test_duration_Offset_displaced_keys():
+    fraction = abjad.Fraction(1, 4)
+    before = abjad.Offset(fraction, displacement=abjad.Duration(-1, 16))
+    beat = abjad.Offset(fraction)
+    after = abjad.Offset(fraction, displacement=abjad.Duration(1, 16))
+    assert before < beat < after
+    assert len({before, beat, after}) == 3
+    equivalent = abjad.Offset(fraction, displacement=abjad.Duration(2, 32))
+    assert {after: "grace"}[equivalent] == "grace"
+
+
+def test_duration_Offset_shared_boundary():
+    start = abjad.duration.offset(0)
+    middle = abjad.duration.offset(1, 4)
+    explicit = abjad.Offset(middle.fraction, displacement=abjad.Duration(0))
+    stop = abjad.duration.offset(1, 2)
+    spans = abjad.TimespanList(
+        [abjad.Timespan(start, middle), abjad.Timespan(explicit, stop)]
+    )
+    assert spans.count_offsets().sorted_offset_to_count == {
+        start: 1,
+        middle: 2,
+        stop: 1,
+    }
 
 
 def test_duration_Offset___le__():

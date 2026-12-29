@@ -230,6 +230,8 @@ class Duration:
         return float(fractions.Fraction(self.numerator, self.denominator))
 
     def __lt__(self, other: object) -> bool:
+        if isinstance(other, _math.Infinity):
+            return not isinstance(other, _math.NegativeInfinity)
         if not isinstance(other, Duration):
             return NotImplemented
         return self.numerator * other.denominator < other.numerator * self.denominator
@@ -943,6 +945,8 @@ class Offset:
     """
     Offset.
 
+    Stores zero displacement as None so that equal offsets share a hash.
+
     ..  container:: example
 
         >>> fraction = abjad.Fraction(3, 16)
@@ -962,6 +966,8 @@ class Offset:
         assert type(self.fraction).__name__ == "Fraction", repr(self.fraction)
         if self.displacement is not None:
             assert isinstance(self.displacement, Duration), repr(self.displacement)
+            if self.displacement.numerator == 0:
+                object.__setattr__(self, "displacement", None)
 
     def __add__(self, argument: int | fractions.Fraction | Duration) -> Offset:
         assert isinstance(argument, int | fractions.Fraction | Duration), repr(argument)
@@ -989,6 +995,8 @@ class Offset:
         return False
 
     def __ge__(self, argument: object) -> bool:
+        if isinstance(argument, _math.Infinity):
+            return self.fraction >= float(argument)
         if not isinstance(argument, Offset):
             raise TypeError
         if self.fraction == argument.fraction:
@@ -996,6 +1004,8 @@ class Offset:
         return self.fraction >= argument.fraction
 
     def __gt__(self, argument: object) -> bool:
+        if isinstance(argument, _math.Infinity):
+            return self.fraction > float(argument)
         if not isinstance(argument, Offset):
             raise TypeError
         if self.fraction == argument.fraction:
@@ -1003,6 +1013,8 @@ class Offset:
         return self.fraction > argument.fraction
 
     def __le__(self, argument: object) -> bool:
+        if isinstance(argument, _math.Infinity):
+            return self.fraction <= float(argument)
         if not isinstance(argument, Offset):
             raise TypeError
         if self.fraction == argument.fraction:
@@ -1010,6 +1022,8 @@ class Offset:
         return self.fraction <= argument.fraction
 
     def __lt__(self, argument: object) -> bool:
+        if isinstance(argument, _math.Infinity):
+            return self.fraction < float(argument)
         if not isinstance(argument, Offset):
             raise TypeError
         if self.fraction == argument.fraction:

@@ -2880,6 +2880,8 @@ class _MeterFittingSession:
         """
         Fits meters.
         """
+        if not self.ordered_offsets():
+            return []
         selected_kernels: list[MetricAccentKernel] = []
         current_offset = _duration.Offset(fractions.Fraction(0))
         while current_offset < self.ordered_offsets()[-1]:
@@ -2889,34 +2891,28 @@ class _MeterFittingSession:
             assert isinstance(offset_counter, _timespan.OffsetCounter), repr(
                 offset_counter
             )
-            if not offset_counter:
-                winning_kernel = self.longest_kernel()
-                assert isinstance(winning_kernel, MetricAccentKernel)
-                if selected_kernels:
-                    winning_kernel = selected_kernels[-1]
-                    assert isinstance(winning_kernel, MetricAccentKernel)
-            else:
-                self_maximum_run_length = self.maximum_run_length()
-                for kernel in kernels:
-                    if (
-                        self_maximum_run_length is not None
-                        and 1 < len(kernels)
-                        and self_maximum_run_length <= len(selected_kernels)
-                    ):
-                        last_n_kernels = selected_kernels[-self_maximum_run_length:]
-                        if len(set(last_n_kernels)) == 1:
-                            if kernel == last_n_kernels[-1]:
-                                continue
-                    initial_score = kernel(offset_counter)
-                    lookahead_score = self._get_lookahead_score(
-                        current_offset, kernel, kernels
-                    )
-                    score = initial_score + lookahead_score
-                    kernel_score = self.KernelScore(kernel=kernel, score=score)
-                    kernel_scores.append(kernel_score)
-                kernel_scores.sort(key=lambda kernel_score: kernel_score.score)
-                winning_kernel = kernel_scores[-1].kernel
-                assert isinstance(winning_kernel, MetricAccentKernel)
+            # Empty windows still need lookahead scoring and run limits.
+            self_maximum_run_length = self.maximum_run_length()
+            for kernel in kernels:
+                if (
+                    self_maximum_run_length is not None
+                    and 1 < len(kernels)
+                    and self_maximum_run_length <= len(selected_kernels)
+                ):
+                    last_n_kernels = selected_kernels[-self_maximum_run_length:]
+                    if len(set(last_n_kernels)) == 1:
+                        if kernel == last_n_kernels[-1]:
+                            continue
+                initial_score = kernel(offset_counter)
+                lookahead_score = self._get_lookahead_score(
+                    current_offset, kernel, kernels
+                )
+                score = initial_score + lookahead_score
+                kernel_score = self.KernelScore(kernel=kernel, score=score)
+                kernel_scores.append(kernel_score)
+            kernel_scores.sort(key=lambda kernel_score: kernel_score.score)
+            winning_kernel = kernel_scores[-1].kernel
+            assert isinstance(winning_kernel, MetricAccentKernel)
             selected_kernels.append(winning_kernel)
             fraction = current_offset.fraction + winning_kernel.duration().as_fraction()
             current_offset = _duration.Offset(fraction)

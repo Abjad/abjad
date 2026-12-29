@@ -5,7 +5,6 @@ Classes to work with timespans.
 from __future__ import annotations
 
 import collections
-import copy
 import dataclasses
 import fractions
 import typing
@@ -23,7 +22,21 @@ negative_infinity = _math.NegativeInfinity()
 @dataclasses.dataclass(slots=True)
 class OffsetCounter:
     """
-    Offset counter.
+    Counts finite offsets and finite timespan boundaries in offset order.
+
+    Counts both endpoints of a degenerate timespan. Distinguishes grace
+    displacements at the same metrical position. Infinite endpoints contribute
+    no events. The length of a counter is the number of distinct offsets.
+    An empty counter is false.
+
+    ..  container:: example
+
+        >>> beat = abjad.duration.offset(1)
+        >>> counter = abjad.OffsetCounter([abjad.Timespan(beat, beat)])
+        >>> len(counter), counter.items[beat]
+        (1, 2)
+        >>> bool(abjad.OffsetCounter([abjad.Timespan()]))
+        False
 
     ..  container:: example
 
@@ -48,35 +61,33 @@ class OffsetCounter:
 
     """
 
-    items: collections.abc.Sequence[_duration.Offset | Timespan] = dataclasses.field(
-        default_factory=list
-    )
-    sorted_offset_to_count: dict[_duration.Offset, int] = dataclasses.field(
-        default_factory=dict
-    )
+    items: dict[_duration.Offset, int]
+    sorted_offset_to_count: dict[_duration.Offset, int]
 
-    def __post_init__(self):
-        assert isinstance(self.items, list), repr(self.items)
-        offsets = []
-        for item in self.items:
-            assert isinstance(item, _duration.Offset | Timespan), repr(item)
+    def __init__(
+        self,
+        items: collections.abc.Sequence[_duration.Offset | Timespan] = (),
+        sorted_offset_to_count: dict[_duration.Offset, int] | None = None,
+    ) -> None:
+        # Retain the former dataclass constructor's second argument for
+        # compatibility. Counts have always been derived from items alone.
+        counts: collections.Counter[_duration.Offset] = collections.Counter()
+        for item in items:
             if isinstance(item, Timespan):
-                offsets.append(item.start_offset)
-                offsets.append(item.stop_offset)
+                for endpoint in item.offsets():
+                    if isinstance(endpoint, _duration.Offset):
+                        counts[endpoint] += 1
             else:
                 assert isinstance(item, _duration.Offset), repr(item)
-                offsets.append(item)
-        counter = collections.Counter(offsets)
-        sorted_offset_to_count = {}
-        try:
-            sorted_offsets = sorted(counter.items())
-        except TypeError:
-            sorted_offsets = counter.items()
-        for offset, count in sorted_offsets:
-            assert isinstance(offset, _duration.Offset)
-            sorted_offset_to_count[offset] = count
-        self.items = sorted_offset_to_count
-        self.sorted_offset_to_count = sorted_offset_to_count
+                counts[item] += 1
+        self.sorted_offset_to_count = dict(sorted(counts.items()))
+        self.items = self.sorted_offset_to_count
+
+    def __len__(self) -> int:
+        """
+        Returns number of distinct finite offsets.
+        """
+        return len(self.sorted_offset_to_count)
 
     def _make_markup(
         self,
@@ -214,7 +225,28 @@ class OffsetCounter:
 @dataclasses.dataclass(frozen=True, slots=True, unsafe_hash=True)
 class Timespan:
     """
-    Timespan.
+    Interval between two offsets. Both boundaries default to infinity,
+    negative on the left and positive on the right.
+
+    For timespans ``a`` and ``b``, each of the following expressions returns
+    a new timespan list, possibly empty.
+
+    * ``a & b`` gives the intersection.
+    * ``a | b`` gives the union.
+    * ``a - b`` gives the parts of ``a`` outside ``b``.
+    * ``a ^ b`` gives the parts occupied by exactly one operand.
+
+    A shared boundary alone contributes no intersection. Membership
+    (``offset in a``) includes both boundaries. Chronological comparisons
+    use the start and then the stop offset. Equality also requires the same
+    concrete type. Annotations affect neither equality nor hashing.
+
+    Fragments with a single source preserve its subclass. Subclasses used
+    in fragment-producing operations must support ``dataclasses.replace()``.
+    Regions synthesized from distinct sources are plain timespans, even
+    when the sources have the same type and annotation. The result keeps
+    a common annotation when contributors agree and otherwise carries
+    ``None``. See :doc:`/overview/timespans` for clipping examples.
 
     ..  container:: example
 
@@ -239,7 +271,7 @@ class Timespan:
 
     start_offset: _duration.Offset | _math.NegativeInfinity = _math.NegativeInfinity()
     stop_offset: _duration.Offset | _math.Infinity = _math.Infinity()
-    annotation: typing.Any = None
+    annotation: typing.Any = dataclasses.field(default=None, compare=False, hash=False)
 
     def __post_init__(self):
         if self.start_offset != negative_infinity:
@@ -256,7 +288,9 @@ class Timespan:
 
     def __and__(self, argument) -> TimespanList:
         """
-        Logical AND of two timespans.
+        Logical AND of two timespans. Keeps an annotation only when both agree.
+
+        Points occupy no time. Grace displacement counts towards temporal extent.
 
         ..  container:: example
 
@@ -284,26 +318,15 @@ class Timespan:
             TimespanList([])
 
         """
-        if not (
-            argument.start_offset <= self.start_offset
-            and self.start_offset < argument.stop_offset
-        ) and not (
-            self.start_offset <= argument.start_offset
-            and argument.start_offset < self.stop_offset
-        ):
+        sources = (self, argument)
+        offsets = _intersection_offsets(sources)
+        if offsets is None:
             return TimespanList()
-        new_start_offset = max(self.start_offset, argument.start_offset)
-        new_stop_offset = min(self.stop_offset, argument.stop_offset)
-        timespan = dataclasses.replace(
-            self,
-            start_offset=new_start_offset,
-            stop_offset=new_stop_offset,
-        )
-        return TimespanList([timespan])
+        return TimespanList([_make_region(*offsets, sources)])
 
     def __contains__(self, argument: _duration.Offset | Timespan) -> bool:
         """
-        Is true when timespan contains ``argument``.
+        Is true when timespan contains ``argument``, including both endpoints.
 
         ..  container:: example
 
@@ -343,20 +366,16 @@ class Timespan:
 
         """
         assert isinstance(argument, _duration.Offset | Timespan), repr(argument)
-        if isinstance(argument, type(self)):
-            timespan = argument
-        else:
-            assert isinstance(argument, _duration.Offset)
-            timespan = Timespan(argument, argument)
-        assert isinstance(timespan, type(self))
+        if isinstance(argument, _duration.Offset):
+            return self.start_offset <= argument <= self.stop_offset
         return (
-            self.start_offset <= timespan.start_offset
-            and timespan.stop_offset <= self.stop_offset
+            self.start_offset <= argument.start_offset
+            and argument.stop_offset <= self.stop_offset
         )
 
     def __eq__(self, argument: object) -> bool:
         """
-        Is true when ``argument`` equals timespan.
+        Equals another timespan of the same concrete type with the same endpoints.
 
         ..  container:: example
 
@@ -370,15 +389,14 @@ class Timespan:
             False
 
         """
-        if isinstance(argument, type(self)):
-            if self.start_offset == argument.start_offset:
-                return self.stop_offset == argument.stop_offset
-        return False
+        if type(self) is not type(argument):
+            return NotImplemented
+        return self.offsets() == argument.offsets()
 
     def __ge__(self, argument: object) -> bool:
         """
-        Is true when ``argument`` start offset is greater or equal to timespan
-        start offset.
+        Follows or ties the other timespan in chronological order.
+        Compares starts first and breaks ties by stop offset, across subclasses.
 
         ..  container:: example
 
@@ -393,25 +411,14 @@ class Timespan:
             False
 
         """
-        if isinstance(argument, type(self)):
-            expr_start_offset = argument.start_offset
-            expr_stop_offset = argument.stop_offset
-            if expr_stop_offset is not None:
-                if self.start_offset >= expr_start_offset:
-                    return True
-                elif (
-                    self.start_offset == expr_start_offset
-                    and self.stop_offset >= expr_stop_offset
-                ):
-                    return True
-                return False
-            return self.start_offset >= expr_start_offset
-        return False
+        if not isinstance(argument, Timespan):
+            return NotImplemented
+        return self.offsets() >= argument.offsets()
 
     def __gt__(self, argument: object) -> bool:
         """
-        Is true when ``argument`` start offset is greater than timespan start
-        offset.
+        Follows the other timespan in chronological order.
+        Compares starts first and breaks ties by stop offset, across subclasses.
 
         ..  container:: example
 
@@ -426,25 +433,14 @@ class Timespan:
             False
 
         """
-        if isinstance(argument, type(self)):
-            expr_start_offset = argument.start_offset
-            expr_stop_offset = argument.stop_offset
-            if expr_stop_offset is not None:
-                if self.start_offset > expr_start_offset:
-                    return True
-                elif (
-                    self.start_offset == expr_start_offset
-                    and self.stop_offset > expr_stop_offset
-                ):
-                    return True
-                return False
-            return self.start_offset > expr_start_offset
-        return False
+        if not isinstance(argument, Timespan):
+            return NotImplemented
+        return self.offsets() > argument.offsets()
 
     def __le__(self, argument: object) -> bool:
         """
-        Is true when ``argument`` start offset is less than or equal to timespan start
-        offset.
+        Precedes or ties the other timespan in chronological order.
+        Compares starts first and breaks ties by stop offset, across subclasses.
 
         ..  container:: example
 
@@ -459,20 +455,9 @@ class Timespan:
             True
 
         """
-        if isinstance(argument, type(self)):
-            expr_start_offset = argument.start_offset
-            expr_stop_offset = argument.stop_offset
-            if expr_stop_offset is not None:
-                if self.start_offset <= expr_start_offset:
-                    return True
-                elif (
-                    self.start_offset == expr_start_offset
-                    and self.stop_offset <= expr_stop_offset
-                ):
-                    return True
-                return False
-            return self.start_offset <= expr_start_offset
-        return False
+        if not isinstance(argument, Timespan):
+            return NotImplemented
+        return self.offsets() <= argument.offsets()
 
     def __len__(self) -> int:
         """
@@ -489,7 +474,8 @@ class Timespan:
 
     def __lt__(self, argument: object) -> bool:
         r"""
-        Is true when ``argument`` start offset is less than timespan start offset.
+        Precedes the other timespan in chronological order.
+        Compares starts first and breaks ties by stop offset, across subclasses.
 
         ..  container:: example
 
@@ -504,20 +490,9 @@ class Timespan:
             False
 
         """
-        if isinstance(argument, type(self)):
-            expr_start_offset = argument.start_offset
-            expr_stop_offset = argument.stop_offset
-            if expr_stop_offset is not None:
-                if self.start_offset < expr_start_offset:
-                    return True
-                elif (
-                    self.start_offset == expr_start_offset
-                    and self.stop_offset < expr_stop_offset
-                ):
-                    return True
-                return False
-            return self.start_offset < expr_start_offset
-        return False
+        if not isinstance(argument, Timespan):
+            return NotImplemented
+        return self.offsets() < argument.offsets()
 
     def __or__(self, argument) -> TimespanList:
         """
@@ -557,22 +532,7 @@ class Timespan:
             Timespan(Offset(Fraction(10, 1)), Offset(Fraction(20, 1)))
 
         """
-        if (
-            not bool(self & argument)
-            and not self.stop_offset == argument.start_offset
-            and not argument.stop_offset == self.start_offset
-        ):
-            result = TimespanList([self, argument])
-            result.sort()
-            return result
-        new_start_offset = min(self.start_offset, argument.start_offset)
-        new_stop_offset = max(self.stop_offset, argument.stop_offset)
-        timespan = dataclasses.replace(
-            self,
-            start_offset=new_start_offset,
-            stop_offset=new_stop_offset,
-        )
-        return TimespanList([timespan])
+        return TimespanList([self, argument]).compute_logical_or()
 
     def __repr__(self) -> str:
         """
@@ -587,6 +547,8 @@ class Timespan:
     def __sub__(self, argument) -> TimespanList:
         """
         Subtract ``argument`` from timespan.
+
+        Points occupy no time. Grace displacement counts towards temporal extent.
 
         ..  container:: example
 
@@ -646,99 +608,28 @@ class Timespan:
         Returns timespan list.
         """
         timespans = TimespanList()
-        if not bool(self & argument):
-            timespans.append(copy.deepcopy(self))
-        elif (
-            self.start_offset < argument.start_offset
-            and argument.stop_offset < self.stop_offset
-        ):
-            new_start_offset = self.start_offset
-            new_stop_offset = argument.start_offset
-            assert isinstance(new_start_offset, _duration.Offset)
-            assert isinstance(new_stop_offset, _duration.Offset)
-            timespan = dataclasses.replace(
-                self,
-                start_offset=new_start_offset,
-                stop_offset=new_stop_offset,
+        if not self.is_wellformed():
+            return timespans
+        if _intersection_offsets((self, argument)) is None:
+            timespans.append(dataclasses.replace(self))
+            return timespans
+        if self.start_offset < argument.start_offset:
+            assert isinstance(argument.start_offset, _duration.Offset)
+            timespans.append(
+                dataclasses.replace(self, stop_offset=argument.start_offset)
             )
-            timespans.append(timespan)
-            new_start_offset = argument.stop_offset
-            new_stop_offset = self.stop_offset
-            assert isinstance(new_start_offset, _duration.Offset)
-            assert isinstance(new_stop_offset, _duration.Offset)
-            timespan = dataclasses.replace(
-                self,
-                start_offset=new_start_offset,
-                stop_offset=new_stop_offset,
+        if argument.stop_offset < self.stop_offset:
+            assert isinstance(argument.stop_offset, _duration.Offset)
+            timespans.append(
+                dataclasses.replace(self, start_offset=argument.stop_offset)
             )
-            timespans.append(timespan)
-        elif self in argument:
-            pass
-        elif (
-            argument.start_offset < self.start_offset
-            and self.start_offset < argument.stop_offset
-            and argument.stop_offset <= self.stop_offset
-        ):
-            new_start_offset = argument.stop_offset
-            new_stop_offset = self.stop_offset
-            assert isinstance(new_start_offset, _duration.Offset)
-            assert isinstance(new_stop_offset, _duration.Offset)
-            timespan = dataclasses.replace(
-                self,
-                start_offset=new_start_offset,
-                stop_offset=new_stop_offset,
-            )
-            timespans.append(timespan)
-        elif (
-            self.start_offset <= argument.start_offset
-            and argument.start_offset < self.stop_offset
-            and self.stop_offset < argument.stop_offset
-        ):
-            new_start_offset = self.start_offset
-            new_stop_offset = argument.start_offset
-            assert isinstance(new_start_offset, _duration.Offset)
-            assert isinstance(new_stop_offset, _duration.Offset)
-            timespan = dataclasses.replace(
-                self,
-                start_offset=new_start_offset,
-                stop_offset=new_stop_offset,
-            )
-            timespans.append(timespan)
-        elif (
-            argument.start_offset == self.start_offset
-            and argument.stop_offset < self.stop_offset
-        ):
-            new_start_offset = argument.stop_offset
-            new_stop_offset = self.stop_offset
-            assert isinstance(new_start_offset, _duration.Offset)
-            assert isinstance(new_stop_offset, _duration.Offset)
-            timespan = dataclasses.replace(
-                self,
-                start_offset=new_start_offset,
-                stop_offset=new_stop_offset,
-            )
-            timespans.append(timespan)
-        elif (
-            argument.stop_offset == self.stop_offset
-            and self.start_offset < argument.start_offset
-        ):
-            new_start_offset = self.start_offset
-            new_stop_offset = argument.start_offset
-            assert isinstance(new_start_offset, _duration.Offset)
-            assert isinstance(new_stop_offset, _duration.Offset)
-            timespan = dataclasses.replace(
-                self,
-                start_offset=new_start_offset,
-                stop_offset=new_stop_offset,
-            )
-            timespans.append(timespan)
-        else:
-            raise ValueError(self, argument)
         return timespans
 
     def __xor__(self, argument) -> TimespanList:
         """
         Logical XOR of two timespans.
+
+        Points occupy no time. Grace displacement counts towards temporal extent.
 
         ..  container:: example
 
@@ -757,10 +648,11 @@ class Timespan:
             Timespan(Offset(Fraction(-2, 1)), Offset(Fraction(0, 1)))
             Timespan(Offset(Fraction(2, 1)), Offset(Fraction(10, 1)))
 
+            Adjacent spans form a single region of uninterrupted odd coverage:
+
             >>> timespans = timespan_1 ^ timespan_4
             >>> for _ in timespans: _
-            Timespan(Offset(Fraction(0, 1)), Offset(Fraction(10, 1)))
-            Timespan(Offset(Fraction(10, 1)), Offset(Fraction(20, 1)))
+            Timespan(Offset(Fraction(0, 1)), Offset(Fraction(20, 1)))
 
             >>> timespans = timespan_2 ^ timespan_3
             >>> for _ in timespans: _
@@ -778,37 +670,7 @@ class Timespan:
             Timespan(Offset(Fraction(10, 1)), Offset(Fraction(20, 1)))
 
         """
-        if (
-            not bool(self & argument)
-            and not self.stop_offset == argument.start_offset
-            and not argument.stop_offset == self.start_offset
-        ):
-            result = TimespanList()
-            result.append(copy.deepcopy(self))
-            result.append(copy.deepcopy(argument))
-            result.sort()
-            return result
-        result = TimespanList()
-        start_offsets = [self.start_offset, argument.start_offset]
-        stop_offsets = [self.stop_offset, argument.stop_offset]
-        start_offsets.sort()
-        stop_offsets.sort()
-        timespan_1 = dataclasses.replace(
-            self,
-            start_offset=start_offsets[0],
-            stop_offset=start_offsets[1],
-        )
-        timespan_2 = dataclasses.replace(
-            self,
-            start_offset=stop_offsets[0],
-            stop_offset=stop_offsets[1],
-        )
-        if timespan_1.is_wellformed():
-            result.append(timespan_1)
-        if timespan_2.is_wellformed():
-            result.append(timespan_2)
-        result.sort()
-        return result
+        return TimespanList([self, argument]).compute_logical_xor()
 
     def _as_postscript(
         self, postscript_x_offset, postscript_y_offset, postscript_scale
@@ -830,10 +692,65 @@ class Timespan:
         ]
         return strings
 
-    def _can_fuse(self, argument):
-        if isinstance(argument, type(self)):
-            return bool(self & argument) or self.stop_offset == argument.start_offset
-        return False
+    def _clip(self, window: Timespan) -> Timespan | None:
+        """Returns the occupied intersection with the source annotation intact."""
+        offsets = _intersection_offsets((self, window))
+        if offsets is None:
+            return None
+        return dataclasses.replace(
+            self, start_offset=offsets[0], stop_offset=offsets[1]
+        )
+
+    def _set_duration(self, duration: _duration.Duration, anchor) -> Timespan:
+        if duration.numerator < 0:
+            raise ValueError("Timespan duration must be nonnegative.")
+        start, stop = self.offsets()
+        fixed, moved = (start, stop) if anchor is _enums.LEFT else (stop, start)
+        if not isinstance(fixed, _duration.Offset):
+            raise ValueError("Setting a duration requires a finite anchored endpoint.")
+        displacement = (
+            moved.displacement if isinstance(moved, _duration.Offset) else None
+        )
+        if anchor is _enums.LEFT:
+            stop = _duration.Offset(
+                fixed.fraction + duration.as_fraction(), displacement
+            )
+        else:
+            start = _duration.Offset(
+                fixed.fraction - duration.as_fraction(), displacement
+            )
+        if stop < start:
+            raise ValueError("Zero duration would reverse the displaced endpoints.")
+        return dataclasses.replace(self, start_offset=start, stop_offset=stop)
+
+    def _transform_offsets(
+        self, multiplier: fractions.Fraction, anchor: _duration.Offset
+    ) -> Timespan:
+        """Transform metrical positions while preserving each grace displacement."""
+
+        def transform(
+            offset: _duration.Offset | _math.Infinity,
+        ) -> _duration.Offset | _math.Infinity:
+            if isinstance(offset, _math.Infinity):
+                if 0 < multiplier:
+                    return offset
+                return (
+                    infinity
+                    if isinstance(offset, _math.NegativeInfinity)
+                    else negative_infinity
+                )
+            fraction = anchor.fraction + multiplier * (
+                offset.fraction - anchor.fraction
+            )
+            return dataclasses.replace(offset, fraction=fraction)
+
+        start = transform(self.start_offset)
+        stop = transform(self.stop_offset)
+        # Reflection preserves local order when both endpoints share a beat.
+        if stop < start:
+            start, stop = stop, start
+        assert isinstance(start, _duration.Offset | _math.NegativeInfinity)
+        return dataclasses.replace(self, start_offset=start, stop_offset=stop)
 
     def axis(self) -> _duration.Offset:
         """
@@ -846,8 +763,10 @@ class Timespan:
 
         """
         start_offset, stop_offset = self.start_offset, self.stop_offset
-        assert isinstance(start_offset, _duration.Offset)
-        assert isinstance(stop_offset, _duration.Offset)
+        if not isinstance(start_offset, _duration.Offset) or not isinstance(
+            stop_offset, _duration.Offset
+        ):
+            raise ValueError("An unbounded timespan has no midpoint.")
         fraction = (start_offset.fraction + stop_offset.fraction) / 2
         return _duration.Offset(fraction)
 
@@ -867,7 +786,10 @@ class Timespan:
         """
         assert isinstance(proportion, tuple), repr(proportion)
         assert all(isinstance(_, int) for _ in proportion), repr(proportion)
-        unit_duration = self.duration() / sum(proportion)
+        duration = self.duration()
+        if isinstance(duration, _math.Infinity):
+            raise ValueError("Can not divide an unbounded timespan by proportion.")
+        unit_duration = duration / sum(proportion)
         part_durations = [numerator * unit_duration for numerator in proportion]
         start_offsets = _math.cumulative_sums(
             [self.start_offset] + part_durations, start=None
@@ -876,7 +798,7 @@ class Timespan:
         result = [Timespan(*offset_pair) for offset_pair in offset_pairs]
         return tuple(result)
 
-    def duration(self) -> _duration.Duration:
+    def duration(self) -> _duration.Duration | _math.Infinity:
         """
         Gets duration of timespan.
 
@@ -886,13 +808,13 @@ class Timespan:
             Duration(numerator=10, denominator=1)
 
         """
-        start_offset = self.start_offset
-        stop_offset = self.stop_offset
-        assert isinstance(start_offset, _duration.Offset)
-        assert isinstance(stop_offset, _duration.Offset)
-        return stop_offset - start_offset
+        return _duration_between(*self.offsets())
 
-    def offsets(self) -> tuple[_duration.Offset, _duration.Offset]:
+    def offsets(
+        self,
+    ) -> tuple[
+        _duration.Offset | _math.NegativeInfinity, _duration.Offset | _math.Infinity
+    ]:
         """
         Gets offsets.
 
@@ -902,12 +824,11 @@ class Timespan:
             (Offset(Fraction(0, 1)), Offset(Fraction(10, 1)))
 
         """
-        start_offset, stop_offset = self.start_offset, self.stop_offset
-        assert isinstance(start_offset, _duration.Offset)
-        assert isinstance(stop_offset, _duration.Offset)
-        return start_offset, stop_offset
+        return self.start_offset, self.stop_offset
 
-    def overlap_with_timespan(self, timespan: Timespan) -> _duration.Duration:
+    def overlap_with_timespan(
+        self, timespan: Timespan
+    ) -> _duration.Duration | _math.Infinity:
         """
         Gets duration of overlap with ``timespan``.
 
@@ -950,14 +871,14 @@ class Timespan:
 
         """
         assert isinstance(timespan, Timespan), repr(timespan)
-        result = sum(
-            [x.duration() for x in self & timespan], start=_duration.Duration(0)
-        )
-        return result
+        offsets = _intersection_offsets((self, timespan))
+        if offsets is None:
+            return _duration.Duration(0)
+        return _duration_between(*offsets)
 
     def is_wellformed(self) -> bool:
         """
-        Is true when timespan start offset preceeds timespan stop offset.
+        Is true when timespan start offset precedes timespan stop offset.
 
         ..  container:: example
 
@@ -970,6 +891,9 @@ class Timespan:
     def reflect(self, axis: _duration.Offset | None = None) -> Timespan:
         """
         Reflects timespan about ``axis``.
+
+        Each endpoint keeps its grace displacement. Grace notes at the same
+        metrical position retain their order.
 
         ..  container:: example
 
@@ -990,17 +914,22 @@ class Timespan:
         if axis is None:
             axis = self.axis()
         assert isinstance(axis, _duration.Offset), repr(axis)
-        start_distance = self.start_offset - axis
-        stop_distance = self.stop_offset - axis
-        new_start_offset = axis - stop_distance
-        new_stop_offset = axis - start_distance
-        return self.set_offsets(new_start_offset, new_stop_offset)
+        return self._transform_offsets(fractions.Fraction(-1), axis)
 
     def round_offsets(
         self, multiplier, anchor=_enums.LEFT, must_be_wellformed=True
     ) -> Timespan:
         """
-        Rounds timespan offsets to multiple of ``multiplier``.
+        Rounds finite metrical positions to multiples of ``multiplier``.
+
+        Preserves infinite endpoints and grace displacements. Endpoints at the
+        same metrical position remain wellformed when their displacements
+        are strictly increasing.
+
+        If rounding makes the endpoints equal or reverses their order, moves
+        the unanchored endpoint one grid step outward. When
+        ``must_be_wellformed`` is false, allows equal endpoints and raises
+        ValueError for reversed endpoints instead.
 
         ..  container:: example
 
@@ -1023,34 +952,33 @@ class Timespan:
         """
         multiplier = abs(fractions.Fraction(multiplier))
         assert 0 < multiplier
-        start_offset = self.start_offset
-        assert isinstance(start_offset, _duration.Offset), repr(start_offset)
-        new_start_offset = _duration.Offset(
-            int(round(start_offset.fraction / multiplier)) * multiplier
-        )
-        stop_offset = self.stop_offset
-        assert isinstance(stop_offset, _duration.Offset), repr(stop_offset)
-        new_stop_offset = _duration.Offset(
-            int(round(stop_offset.fraction / multiplier)) * multiplier
-        )
-        if (new_start_offset == new_stop_offset) and must_be_wellformed:
-            if anchor is _enums.LEFT:
-                new_stop_offset = new_stop_offset + multiplier
-            else:
-                new_start_offset_duration = new_start_offset - _duration.Duration(
-                    *multiplier.as_integer_ratio()
-                )
-                new_start_offset = new_start_offset_duration
-        result = dataclasses.replace(
-            self,
-            start_offset=new_start_offset,
-            stop_offset=new_stop_offset,
-        )
-        return result
+
+        def round_offset(offset: _duration.Offset) -> _duration.Offset:
+            fraction = round(offset.fraction / multiplier) * multiplier
+            return dataclasses.replace(offset, fraction=fraction)
+
+        start, stop = self.offsets()
+        if isinstance(start, _duration.Offset):
+            start = round_offset(start)
+        if isinstance(stop, _duration.Offset):
+            stop = round_offset(stop)
+        if stop <= start:
+            if must_be_wellformed:
+                if anchor is _enums.LEFT:
+                    assert isinstance(stop, _duration.Offset)
+                    stop += multiplier
+                else:
+                    assert isinstance(start, _duration.Offset)
+                    start += -multiplier
+            elif stop < start:
+                raise ValueError("Rounding would reverse the order of the endpoints.")
+        return dataclasses.replace(self, start_offset=start, stop_offset=stop)
 
     def scale(self, multiplier: fractions.Fraction, anchor=_enums.LEFT) -> Timespan:
         """
         Scales timespan by ``multiplier``.
+
+        The anchored endpoint must be finite. Both displacements are preserved.
 
         ..  container:: example
 
@@ -1071,30 +999,19 @@ class Timespan:
             Timespan(Offset(Fraction(0, 1)), Offset(Fraction(6, 1)))
 
         """
-        assert isinstance(multiplier, fractions.Fraction), repr(repr(multiplier))
-        assert 0 < multiplier
-        new_duration = multiplier * self.duration()
-        start_offset = self.start_offset
-        stop_offset = self.stop_offset
-        assert isinstance(start_offset, _duration.Offset)
-        assert isinstance(stop_offset, _duration.Offset)
-        if anchor == _enums.LEFT:
-            new_start_offset = start_offset
-            new_stop_offset = start_offset + new_duration
-        else:
-            assert anchor == _enums.RIGHT
-            new_stop_offset = stop_offset
-            new_start_offset = stop_offset - new_duration
-        result = dataclasses.replace(
-            self,
-            start_offset=new_start_offset,
-            stop_offset=new_stop_offset,
-        )
-        return result
+        assert anchor in (_enums.LEFT, _enums.RIGHT)
+        fixed = self.start_offset if anchor == _enums.LEFT else self.stop_offset
+        if not isinstance(fixed, _duration.Offset):
+            raise ValueError("Scaling requires a finite anchor.")
+        return self.stretch(multiplier, anchor=fixed)
 
     def set_duration(self, duration: _duration.Duration) -> Timespan:
         """
-        Sets timespan duration to ``duration``.
+        Sets metrical duration while keeping the finite start offset fixed.
+
+        Preserves the stopping displacement. A new finite stop replacing
+        infinity has no displacement. Raises ValueError for a negative duration
+        or when the resulting endpoints would be reversed.
 
         ..  container:: example
 
@@ -1104,10 +1021,7 @@ class Timespan:
 
         """
         assert isinstance(duration, _duration.Duration), repr(duration)
-        start_offset = self.start_offset
-        assert isinstance(start_offset, _duration.Offset), repr(start_offset)
-        new_stop_offset = start_offset + duration
-        return dataclasses.replace(self, stop_offset=new_stop_offset)
+        return self._set_duration(duration, _enums.LEFT)
 
     def set_offsets(
         self,
@@ -1194,20 +1108,8 @@ class Timespan:
         assert isinstance(offset, _duration.Offset), repr(offset)
         result = TimespanList()
         if self.start_offset < offset < self.stop_offset:
-            self_start_offset = self.start_offset
-            self_stop_offset = self.stop_offset
-            assert isinstance(self_start_offset, _duration.Offset)
-            assert isinstance(self_stop_offset, _duration.Offset)
-            left = dataclasses.replace(
-                self,
-                start_offset=self_start_offset,
-                stop_offset=offset,
-            )
-            right = dataclasses.replace(
-                self,
-                start_offset=offset,
-                stop_offset=self_stop_offset,
-            )
+            left = dataclasses.replace(self, stop_offset=offset)
+            right = dataclasses.replace(self, start_offset=offset)
             result.append(left)
             result.append(right)
         else:
@@ -1262,6 +1164,9 @@ class Timespan:
         """
         Stretches timespan by ``multiplier`` relative to ``anchor``.
 
+        Uses the start offset by default. Requires a finite anchor and preserves
+        grace displacements.
+
         .. container:: example
 
             Stretch relative to timespan start offset:
@@ -1302,26 +1207,11 @@ class Timespan:
         assert isinstance(multiplier, fractions.Fraction), repr(multiplier)
         assert 0 < multiplier
         if anchor is None:
-            self_start_offset = self.start_offset
-            assert isinstance(self_start_offset, _duration.Offset)
-            anchor = self_start_offset
+            if not isinstance(self.start_offset, _duration.Offset):
+                raise ValueError("Stretching requires a finite anchor.")
+            anchor = self.start_offset
         assert isinstance(anchor, _duration.Offset), repr(anchor)
-        new_start_offset_duration = (
-            multiplier * (self.start_offset - anchor)
-        ) + _duration.Duration(*anchor.fraction.as_integer_ratio())
-        assert isinstance(new_start_offset_duration, _duration.Duration)
-        new_start_offset = _duration.Offset(new_start_offset_duration.as_fraction())
-        new_stop_offset_duration = (
-            multiplier * (self.stop_offset - anchor)
-        ) + _duration.Duration(*anchor.fraction.as_integer_ratio())
-        assert isinstance(new_stop_offset_duration, _duration.Duration)
-        new_stop_offset = _duration.Offset(new_stop_offset_duration.as_fraction())
-        result = dataclasses.replace(
-            self,
-            start_offset=new_start_offset,
-            stop_offset=new_stop_offset,
-        )
-        return result
+        return self._transform_offsets(multiplier, anchor)
 
     def translate(
         self, duration: _duration.Duration = _duration.Duration(0)
@@ -1363,12 +1253,11 @@ class Timespan:
         assert isinstance(stop_offset_translation, _duration.Duration), repr(
             stop_offset_translation
         )
-        self_start_offset = self.start_offset
-        assert isinstance(self_start_offset, _duration.Offset)
-        self_stop_offset = self.stop_offset
-        assert isinstance(self_stop_offset, _duration.Offset)
-        new_start_offset = self_start_offset + start_offset_translation
-        new_stop_offset = self_stop_offset + stop_offset_translation
+        new_start_offset, new_stop_offset = self.offsets()
+        if isinstance(new_start_offset, _duration.Offset):
+            new_start_offset += start_offset_translation
+        if isinstance(new_stop_offset, _duration.Offset):
+            new_stop_offset += stop_offset_translation
         return dataclasses.replace(
             self,
             start_offset=new_start_offset,
@@ -1379,7 +1268,20 @@ class Timespan:
 @dataclasses.dataclass(slots=True)
 class TimespanList(list):
     """
-    Timespan list.
+    Ordered collection of timespans. An empty list has zero duration
+    and no bounding timespan.
+
+    Both ``spans & window`` and ``spans - window`` modify and return
+    ``spans``. They keep the portions inside and outside the window,
+    respectively, preserving each gesture's annotation and sorting the
+    fragments chronologically. Use ``abjad.TimespanList(spans)`` to work
+    on a separate list.
+
+    The logical operations also work in place. Use
+    ``compute_logical_and()`` for common time, ``compute_logical_or()``
+    for all occupied time, ``compute_logical_xor()`` for odd coverage
+    and ``compute_exclusive_regions()`` for exactly one active gesture.
+    See :doc:`/overview/timespans` for a comparison.
 
     ..  container:: example
 
@@ -1462,7 +1364,7 @@ class TimespanList(list):
 
     def __and__(self, timespan) -> TimespanList:
         """
-        Keeps material that intersects ``timespan``.
+        Clips each gesture to ``timespan``, preserving its source annotation.
 
         ..  container:: example
 
@@ -1487,8 +1389,9 @@ class TimespanList(list):
         """
         new_timespans: list[Timespan] = []
         for current_timespan in self[:]:
-            result = current_timespan & timespan
-            new_timespans.extend(result)
+            result = current_timespan._clip(timespan)
+            if result is not None:
+                new_timespans.append(result)
         self[:] = sorted(new_timespans)
         return self
 
@@ -1497,6 +1400,50 @@ class TimespanList(list):
         Gets interpret representation of timespan list.
         """
         return f"{type(self).__name__}({list(self)})"
+
+    def _compute_regions(
+        self, mode: typing.Literal["union", "parity", "exclusive"]
+    ) -> TimespanList:
+        # Track occurrences by position. Equal spans can represent different
+        # gestures, and a single gesture can occur more than once.
+        events: dict[_duration.Offset | _math.Infinity, list[int]] = {}
+        for i, span in enumerate(self):
+            if span.is_wellformed():
+                events.setdefault(span.start_offset, []).append(i)
+                events.setdefault(span.stop_offset, []).append(i)
+
+        active: dict[int, Timespan] = {}
+        regions: list[Timespan] = []
+        start: _duration.Offset | _math.NegativeInfinity | None = None
+        contributors: list[Timespan] = []
+        for offset in sorted(events):
+            entering = []
+            for i in events[offset]:
+                if i in active:
+                    del active[i]
+                else:
+                    active[i] = self[i]
+                    entering.append(self[i])
+            depth = len(active)
+            selected = (
+                (mode == "union" and depth > 0)
+                or (mode == "parity" and depth % 2 == 1)
+                or (mode == "exclusive" and depth == 1)
+            )
+            # Delay construction until all contributors to the region are known.
+            if start is not None and (not selected or mode == "exclusive"):
+                assert not isinstance(offset, _math.NegativeInfinity)
+                regions.append(_make_region(start, offset, contributors))
+                start = None
+            if selected:
+                if start is None:
+                    assert isinstance(offset, _duration.Offset | _math.NegativeInfinity)
+                    start = offset
+                    contributors = list(active.values())
+                else:
+                    contributors.extend(entering)
+        self[:] = regions
+        return self
 
     def _make_markup(
         self,
@@ -1840,7 +1787,7 @@ class TimespanList(list):
 
     def __invert__(self) -> TimespanList:
         """
-        Inverts timespans.
+        Returns gaps within the bounding timespan, or an empty list when empty.
 
         ..  container:: example
 
@@ -1875,7 +1822,10 @@ class TimespanList(list):
 
         """
         result = type(self)()
-        result.append(self.timespan())
+        bounding_timespan = self.timespan()
+        if bounding_timespan is None:
+            return result
+        result.append(bounding_timespan)
         for timespan in self:
             result = result - timespan
         return result
@@ -1971,6 +1921,9 @@ class TimespanList(list):
         """
         Is true when all timespans are nonoverlapping.
 
+        Points occupy no time. Distinct grace displacements can enclose
+        occupied time even when metrical duration is zero.
+
         ..  container:: example
 
             Is true when all timespans are nonoverlapping:
@@ -2008,10 +1961,15 @@ class TimespanList(list):
             >>> abjad.TimespanList().all_are_nonoverlapping()
             True
 
+            >>> zero, one, two = map(abjad.duration.offset, range(3))
+            >>> spans = [abjad.Timespan(zero, two), abjad.Timespan(one, one)]
+            >>> abjad.TimespanList(spans).all_are_nonoverlapping()
+            True
+
         """
-        if len(self) <= 1:
+        timespans = sorted(span for span in self if span.is_wellformed())
+        if len(timespans) <= 1:
             return True
-        timespans = sorted(self[:])
         last_stop_offset = timespans[0].stop_offset
         for timespan in timespans[1:]:
             if timespan.start_offset < last_stop_offset:
@@ -2068,7 +2026,7 @@ class TimespanList(list):
 
     def axis(self) -> _duration.Offset | None:
         """
-        Gets axis defined equal to arithmetic mean of start- and stop-offsets.
+        Gets midpoint of finite bounds. Returns None for empty or unbounded lists.
 
         ..  container:: example
 
@@ -2108,18 +2066,18 @@ class TimespanList(list):
             True
 
         """
-        if self:
-            start_offset = self.start_offset()
-            stop_offset = self.stop_offset()
-            assert isinstance(start_offset, _duration.Offset)
-            assert isinstance(stop_offset, _duration.Offset)
+        start_offset = self.start_offset()
+        stop_offset = self.stop_offset()
+        if isinstance(start_offset, _duration.Offset) and isinstance(
+            stop_offset, _duration.Offset
+        ):
             fraction = (start_offset.fraction + stop_offset.fraction) / 2
             return _duration.Offset(fraction)
         return None
 
-    def duration(self) -> _duration.Duration:
+    def duration(self) -> _duration.Duration | _math.Infinity:
         """
-        Gets duration of timespan list.
+        Gets bounding duration, including gaps. Returns zero for an empty list.
 
         ..  container:: example
 
@@ -2159,15 +2117,10 @@ class TimespanList(list):
             Duration(numerator=0, denominator=1)
 
         """
-        start_offset = self.start_offset()
-        stop_offset = self.stop_offset()
-        if isinstance(start_offset, _duration.Offset) and isinstance(
-            stop_offset, _duration.Offset
-        ):
-            duration = stop_offset - start_offset
-            return duration
-        else:
+        timespan = self.timespan()
+        if timespan is None:
             return _duration.Duration(0)
+        return timespan.duration()
 
     def is_sorted(self) -> bool:
         """
@@ -2213,7 +2166,7 @@ class TimespanList(list):
                     return False
         return True
 
-    def start_offset(self) -> _duration.Offset | _math.NegativeInfinity:
+    def start_offset(self) -> _duration.Offset | _math.NegativeInfinity | None:
         """
         Gets start offset.
 
@@ -2251,18 +2204,15 @@ class TimespanList(list):
 
         ..  container:: example
 
-            Gets negative infinity when timespan list is empty:
+            Gets None when timespan list is empty:
 
-            >>> abjad.TimespanList().start_offset()
-            NegativeInfinity()
+            >>> abjad.TimespanList().start_offset() is None
+            True
 
         """
-        if self:
-            return min([timespan.start_offset for timespan in self])
-        else:
-            return negative_infinity
+        return min((timespan.start_offset for timespan in self), default=None)
 
-    def stop_offset(self) -> _duration.Offset | _math.Infinity:
+    def stop_offset(self) -> _duration.Offset | _math.Infinity | None:
         """
         Gets stop offset.
 
@@ -2300,18 +2250,15 @@ class TimespanList(list):
 
         ..  container:: example
 
-            Gets infinity when timespan list is empty:
+            Gets None when timespan list is empty:
 
-            >>> abjad.TimespanList().stop_offset()
-            Infinity()
+            >>> abjad.TimespanList().stop_offset() is None
+            True
 
         """
-        if self:
-            return max([timespan.stop_offset for timespan in self])
-        else:
-            return infinity
+        return max((timespan.stop_offset for timespan in self), default=None)
 
-    def timespan(self) -> Timespan:
+    def timespan(self) -> Timespan | None:
         """
         Gets timespan of timespan list.
 
@@ -2351,22 +2298,32 @@ class TimespanList(list):
 
         ..  container:: example
 
-            Gets infinite timespan when list is empty:
+            Gets None when list is empty:
 
-            >>> abjad.TimespanList().timespan()
-            Timespan(NegativeInfinity(), Infinity())
+            >>> abjad.TimespanList().timespan() is None
+            True
 
-        Returns timespan.
         """
-        return Timespan(self.start_offset(), self.stop_offset())
+        start_offset = self.start_offset()
+        stop_offset = self.stop_offset()
+        if start_offset is None or stop_offset is None:
+            return None
+        return Timespan(start_offset, stop_offset)
 
     ### PUBLIC METHODS ###
 
     def clip_timespan_durations(
-        self, minimum=None, maximum=None, anchor=_enums.LEFT
+        self,
+        minimum: int | fractions.Fraction | _duration.Duration | None = None,
+        maximum: int | fractions.Fraction | _duration.Duration | None = None,
+        anchor=_enums.LEFT,
     ) -> TimespanList:
         """
-        Clips timespan durations.
+        Returns a new list with durations clipped to the given nonnegative limits.
+
+        Keeps each selected endpoint fixed and preserves finite endpoint
+        displacements. Only timespans that change require a finite anchor.
+        Raises ValueError for inconsistent limits or reversed endpoints.
 
         ..  container:: example
 
@@ -2446,44 +2403,38 @@ class TimespanList(list):
 
         """
         assert anchor in (_enums.LEFT, _enums.RIGHT)
-        if minimum is not None:
-            minimum = _duration.Duration(minimum)
-        if maximum is not None:
-            maximum = _duration.Duration(maximum)
-        if minimum is not None and maximum is not None:
-            assert minimum <= maximum
+
+        def normalize(
+            limit: int | fractions.Fraction | _duration.Duration | None,
+        ) -> _duration.Duration | None:
+            if limit is None:
+                return None
+            if isinstance(limit, int | fractions.Fraction):
+                limit = _duration.Duration(*limit.as_integer_ratio())
+            if not isinstance(limit, _duration.Duration):
+                raise TypeError(f"Expected an integer, fraction or duration: {limit!r}")
+            if limit.numerator < 0:
+                raise ValueError("Duration limits must be nonnegative.")
+            return limit
+
+        lower, upper = normalize(minimum), normalize(maximum)
+        if lower is not None and upper is not None and upper < lower:
+            raise ValueError("Minimum duration exceeds maximum duration.")
         timespans = type(self)()
         for timespan in self:
-            if minimum is not None and timespan.duration() < minimum:
-                if anchor is _enums.LEFT:
-                    new_timespan = timespan.set_duration(minimum)
-                else:
-                    new_start_offset = timespan.stop_offset - minimum
-                    new_timespan = dataclasses.replace(
-                        timespan,
-                        start_offset=new_start_offset,
-                        stop_offset=timespan.stop_offset,
-                    )
-            elif maximum is not None and maximum < timespan.duration():
-                if anchor is _enums.LEFT:
-                    new_timespan = timespan.set_duration(maximum)
-                else:
-                    new_start_offset = timespan.stop_offset - maximum
-                    new_timespan = dataclasses.replace(
-                        timespan,
-                        start_offset=new_start_offset,
-                        stop_offset=timespan.stop_offset,
-                    )
-            else:
-                new_timespan = timespan
-            timespans.append(new_timespan)
+            duration = timespan.duration()
+            if lower is not None and duration < lower:
+                timespan = timespan._set_duration(lower, anchor)
+            elif upper is not None and upper < duration:
+                timespan = timespan._set_duration(upper, anchor)
+            timespans.append(timespan)
         return timespans
 
     def compute_logical_and(self) -> TimespanList:
         """
-        Computes logical AND of timespans.
+        Computes logical AND of timespans. Keeps a common annotation when all agree.
 
-        Same as setwise intersection.
+        Same as setwise intersection. Any point makes the intersection empty.
 
         Operates in place and returns timespan list.
 
@@ -2536,21 +2487,21 @@ class TimespanList(list):
             Timespan(Offset(Fraction(5, 1)), Offset(Fraction(8, 1)))
 
         """
-        if 1 < len(self):
-            result = self[0]
-            for timespan in self:
-                if not bool(timespan & result):
-                    self[:] = []
-                    return self
-                else:
-                    timespans = result & timespan
-                    result = timespans[0]
-            self[:] = [result]
+        if not self:
+            return self
+        offsets = _intersection_offsets(self)
+        if offsets is None:
+            self.clear()
+        elif 1 < len(self):
+            self[:] = [_make_region(*offsets, self)]
         return self
 
     def compute_logical_or(self) -> TimespanList:
         """
-        Computes logical OR of timespans.
+        Computes the maximal connected regions occupied by one or more gestures.
+
+        Ignores points. Keeps a common annotation when all contributors agree
+        and otherwise clears it.
 
         Operates in place and returns timespan list.
 
@@ -2620,21 +2571,15 @@ class TimespanList(list):
             Timespan(Offset(Fraction(10, 1)), Offset(Fraction(20, 1)))
 
         """
-        timespans: list[Timespan] = []
-        if self:
-            timespans = [self[0]]
-            for timespan in self[1:]:
-                if timespans[-1]._can_fuse(timespan):
-                    timespans_ = timespans[-1] | timespan
-                    timespans[-1:] = timespans_[:]
-                else:
-                    timespans.append(timespan)
-        self[:] = timespans
-        return self
+        return self._compute_regions("union")
 
     def compute_logical_xor(self) -> TimespanList:
         """
-        Computes logical XOR of timespans.
+        Computes the maximal connected regions occupied by an odd number of gestures.
+
+        Ignores points. Keeps a common annotation when all contributors agree
+        and otherwise clears it. Use ``compute_exclusive_regions()`` for the
+        former exactly-one behavior.
 
         Operates in place and returns timespan list.
 
@@ -2720,6 +2665,7 @@ class TimespanList(list):
 
             >>> for _ in timespans: _
             Timespan(Offset(Fraction(0, 1)), Offset(Fraction(2, 1)))
+            Timespan(Offset(Fraction(4, 1)), Offset(Fraction(6, 1)))
             Timespan(Offset(Fraction(8, 1)), Offset(Fraction(10, 1)))
 
         ..  container:: example
@@ -2736,30 +2682,37 @@ class TimespanList(list):
             TimespanList([])
 
         """
-        all_fragments = []
-        for i, timespan_1 in enumerate(self):
-            timespan_1_fragments = [timespan_1]
-            for j, timespan_2 in enumerate(self):
-                if i == j:
-                    continue
-                revised_timespan_1_fragments: list[Timespan] = []
-                for timespan_1_fragment in timespan_1_fragments:
-                    if bool(timespan_2 & timespan_1_fragment):
-                        result = timespan_1_fragment - timespan_2
-                        revised_timespan_1_fragments.extend(result)
-                    else:
-                        revised_timespan_1_fragments.append(timespan_1_fragment)
-                timespan_1_fragments = revised_timespan_1_fragments
-            all_fragments.extend(timespan_1_fragments)
-        self[:] = all_fragments
-        self.sort()
-        return self
+        return self._compute_regions("parity")
+
+    def compute_exclusive_regions(self) -> TimespanList:
+        """
+        Keeps regions occupied by exactly one gesture, in place.
+
+        Preserves the contributing gesture's annotation and separates adjacent
+        gestures even when their annotations agree. Ignores points.
+
+        ..  container:: example
+
+            >>> offset = abjad.duration.offset
+            >>> spans = abjad.TimespanList([
+            ...     abjad.Timespan(offset(0), offset(10)),
+            ...     abjad.Timespan(offset(4), offset(8)),
+            ...     abjad.Timespan(offset(2), offset(6)),
+            ... ])
+            >>> for span in spans.compute_exclusive_regions(): span
+            Timespan(Offset(Fraction(0, 1)), Offset(Fraction(2, 1)))
+            Timespan(Offset(Fraction(8, 1)), Offset(Fraction(10, 1)))
+
+        """
+        return self._compute_regions("exclusive")
 
     def compute_overlap_factor(
         self, timespan: Timespan | None = None
     ) -> fractions.Fraction:
         """
-        Computes overlap factor of timespans.
+        Computes overlap factor in the given timespan or the bounding timespan.
+
+        Raises ValueError when the window is absent, unbounded or of zero duration.
 
         ..  container:: example
 
@@ -2846,26 +2799,25 @@ class TimespanList(list):
         """
         if timespan is None:
             timespan = self.timespan()
-        timespans = self.timespans_that_satisfy_time_relation(
-            lambda _: bool(_ & timespan)
-        )
-        # total_overlap = _duration.Duration(
-        #     sum(x.overlap_with_timespan(timespan) for x in timespans)
-        # )
-        total_overlap = sum(
-            [x.overlap_with_timespan(timespan) for x in timespans],
-            start=_duration.Duration(0),
-        )
-        assert isinstance(total_overlap, _duration.Duration), repr(total_overlap)
-        overlap_factor = fractions.Fraction(total_overlap / timespan.duration())
-        return overlap_factor
+        if timespan is None:
+            raise ValueError("An empty list requires an explicit reference timespan.")
+        duration = timespan.duration()
+        if isinstance(duration, _math.Infinity) or duration <= _duration.Duration(0):
+            raise ValueError("Reference timespan must have finite, positive duration.")
+        total_overlap = _duration.Duration(0)
+        for item in self:
+            overlap = item.overlap_with_timespan(timespan)
+            assert isinstance(overlap, _duration.Duration)
+            total_overlap += overlap
+        return total_overlap / duration
 
-    def compute_overlap_factor_mapping(self) -> dict:
+    def compute_overlap_factor_mapping(self) -> dict[Timespan, fractions.Fraction]:
         """
-        Computes overlap factor for each consecutive offset pair in timespan
-        list.
+        Maps each region between consecutive metrical boundaries to its density.
 
-        Returns mapping.
+        Counts active timespans with multiplicity, including on unbounded
+        regions. Ignores grace displacement and retains boundaries even when
+        density does not change. Gaps have density zero.
 
         ..  container:: example
 
@@ -2889,17 +2841,29 @@ class TimespanList(list):
             (Offset(Fraction(25, 1)), Offset(Fraction(30, 1)), Fraction(1, 1))
 
         """
-        mapping: dict = dict()
-        offsets = list(sorted(self.count_offsets().items))
-        for start_offset, stop_offset in _sequence.nwise(offsets):
-            timespan = Timespan(start_offset, stop_offset)
-            overlap_factor = self.compute_overlap_factor(timespan=timespan)
-            mapping[timespan] = overlap_factor
+        changes: collections.Counter[_duration.Offset | _math.Infinity] = (
+            collections.Counter()
+        )
+        for timespan in self:
+            start, stop = timespan.offsets()
+            if isinstance(start, _duration.Offset):
+                start = _duration.Offset(start.fraction)
+            if isinstance(stop, _duration.Offset):
+                stop = _duration.Offset(stop.fraction)
+            # Keep zero counts so simultaneous starts and stops still partition time.
+            changes[start] += 1
+            changes[stop] -= 1
+        mapping = {}
+        density = 0
+        for start_offset, stop_offset in _sequence.nwise(sorted(changes)):
+            density += changes[start_offset]
+            region = Timespan(start_offset, stop_offset)
+            mapping[region] = fractions.Fraction(density)
         return mapping
 
     def count_offsets(self) -> OffsetCounter:
         """
-        Counts offsets.
+        Counts finite starts and stops, including both events at each point.
 
         ..  container:: example
 
@@ -2998,6 +2962,15 @@ class TimespanList(list):
         Explodes timespans into timespan lists, avoiding overlap, and
         distributing density as evenly as possible.
 
+        Uses the minimum number of layers unless inventory_count is given.
+        Preserves the allocation in list order unless it uses extra layers
+        or creates avoidable overlap. In that case, retries in start order
+        and restores the original relative order within each layer.
+
+        Grace displacement counts for temporal conflict. Points occupy no time.
+        Balances layers by number of unbounded spans and then by total finite
+        duration.
+
         ..  container:: example
 
             Example timespan list:
@@ -3020,7 +2993,7 @@ class TimespanList(list):
 
         ..  container:: example
 
-            Explodes timespans into the optimal number of non-overlapping timespan_lists:
+            Explodes these timespans into three nonoverlapping lists:
 
             >>> for exploded_timespan_list in timespans.explode():
             ...     for _ in exploded_timespan_list: _
@@ -3043,8 +3016,7 @@ class TimespanList(list):
 
         ..  container:: example
 
-            Explodes timespans into a less-than-optimal number of overlapping
-            timespan_lists:
+            Explodes the same timespans into six lists:
 
             >>> for exploded_timespan_list in timespans.explode(inventory_count=6):
             ...     for _ in exploded_timespan_list: _
@@ -3072,53 +3044,89 @@ class TimespanList(list):
         assert isinstance(inventory_count, type(None) | int)
         if isinstance(inventory_count, int):
             assert 0 < inventory_count
-        bounding_timespan = self.timespan()
-        global_overlap_factors = []
-        empty_timespans_pairs = []
-        result_timespan_lists = []
-        if inventory_count is not None:
-            for i in range(inventory_count):
-                global_overlap_factors.append(0)
-                result_timespans = type(self)([])
-                empty_timespans_pairs.append((i, result_timespans))
-                result_timespan_lists.append(result_timespans)
-        for current_timespan in self:
-            current_overlap_factor = (
-                current_timespan.duration() / bounding_timespan.duration()
-            )
-            if empty_timespans_pairs:
-                i, empty_timespans = empty_timespans_pairs.pop()
-                empty_timespans.append(current_timespan)
-                global_overlap_factors[i] = current_overlap_factor
-                continue
-            nonoverlapping_timespan_lists = []
-            overlapping_timespan_lists = []
-            for i, result_timespans in enumerate(result_timespan_lists):
-                local_overlap_factor = result_timespans.compute_overlap_factor(
-                    current_timespan
-                )
-                global_overlap_factor = global_overlap_factors[i]
-                if not local_overlap_factor:
-                    nonoverlapping_timespan_lists.append((i, global_overlap_factor))
+
+        def overlap(
+            layer: list[int], span: Timespan
+        ) -> tuple[int, _duration.Duration, int]:
+            unbounded = grace = 0
+            duration = _duration.Duration(0)
+            for position in layer:
+                other = self[position]
+                offsets = _intersection_offsets((span, other))
+                if offsets is None:
+                    continue
+                start, stop = offsets
+                if not isinstance(start, _duration.Offset) or not isinstance(
+                    stop, _duration.Offset
+                ):
+                    unbounded += 1
+                elif start.fraction == stop.fraction:
+                    grace += 1
                 else:
-                    overlapping_timespan_lists.append(
-                        (i, local_overlap_factor, global_overlap_factor)
+                    duration += stop - start
+            return unbounded, duration, grace
+
+        def allocate(order: list[int]) -> tuple[list[list[int]], bool]:
+            # Seed fixed layers from the last to the first, as in the original allocator.
+            layers: list[list[int]] = [[] for _ in range(inventory_count or 0)]
+            no_overlap = (0, _duration.Duration(0), 0)
+            has_conflict = False
+            loads = [(0, _duration.Duration(0)) for _ in layers]
+            for index, position in enumerate(order):
+                span = self[position]
+                if index < len(layers) and inventory_count is not None:
+                    i = len(layers) - index - 1
+                else:
+                    candidates = (
+                        (overlap(layer, span), loads[i], i)
+                        for i, layer in enumerate(layers)
                     )
-            nonoverlapping_timespan_lists.sort(key=lambda x: x[1])
-            overlapping_timespan_lists.sort(key=lambda x: (x[1], x[2]))
-            if not nonoverlapping_timespan_lists and inventory_count is None:
-                result_timespans = type(self)([current_timespan])
-                global_overlap_factors.append(current_overlap_factor)
-                result_timespan_lists.append(result_timespans)
-                continue
-            if nonoverlapping_timespan_lists:
-                i = nonoverlapping_timespan_lists[0][0]
-            else:
-                i = overlapping_timespan_lists[0][0]
-            result_timespans = result_timespan_lists[i]
-            result_timespans.append(current_timespan)
-            global_overlap_factors[i] += current_overlap_factor
-        return tuple(result_timespan_lists)
+                    best = min(candidates, default=None)
+                    if best is not None and (
+                        inventory_count is not None or best[0] == no_overlap
+                    ):
+                        has_conflict |= best[0] != no_overlap
+                        i = best[2]
+                    else:
+                        i = len(layers)
+                        layers.append([])
+                        loads.append((0, _duration.Duration(0)))
+                layers[i].append(position)
+                unbounded, finite = loads[i]
+                duration = span.duration()
+                if isinstance(duration, _math.Infinity):
+                    unbounded += 1
+                else:
+                    finite += duration
+                loads[i] = unbounded, finite
+            return layers, has_conflict
+
+        # Count simultaneous gestures at complete offsets, including grace
+        # displacement. Net changes cancel at shared endpoints and points.
+        changes: collections.Counter[_duration.Offset | _math.Infinity] = (
+            collections.Counter()
+        )
+        for span in self:
+            changes[span.start_offset] += 1
+            changes[span.stop_offset] -= 1
+        minimum = 1 if self else 0
+        active = 0
+        for offset in sorted(changes):
+            active += changes[offset]
+            minimum = max(minimum, active)
+
+        order = list(range(len(self)))
+        groups, has_conflict = allocate(order)
+        if inventory_count is None:
+            retry = len(groups) > minimum
+        else:
+            retry = inventory_count >= minimum and has_conflict
+        if retry:
+            order.sort(key=lambda i: self[i].start_offset)
+            groups, _ = allocate(order)
+            for group in groups:
+                group.sort()
+        return tuple(type(self)([self[i] for i in group]) for group in groups)
 
     def timespan_that_satisfies_time_relation(self, time_relation):
         """
@@ -3221,7 +3229,11 @@ class TimespanList(list):
 
     def partition(self, include_tangent_timespans=False) -> tuple[TimespanList, ...]:
         """
-        Partitions timespans into timespan lists.
+        Partitions timespans into groups connected by temporal overlap.
+
+        Each point forms its own group unless tangencies are included.
+        In that case a point joins spans sharing its endpoint, including
+        coincident points.
 
         ..  container:: example
 
@@ -3301,34 +3313,51 @@ class TimespanList(list):
             '---'
 
         """
-        if not self:
-            return ()
-        timespan_lists = []
-        timespans = sorted(self[:])
-        current_list = type(self)([timespans[0]])
-        latest_stop_offset = current_list[0].stop_offset
-        for current_timespan in timespans[1:]:
-            if current_timespan.start_offset < latest_stop_offset:
-                current_list.append(current_timespan)
-            elif (
-                include_tangent_timespans
-                and current_timespan.start_offset == latest_stop_offset
+        groups: list[TimespanList] = []
+        endpoints: dict[_duration.Offset | _math.Infinity, TimespanList] = {}
+        points = []
+        latest_stop = None
+        for span in sorted(self):
+            if not span.is_wellformed():
+                points.append(span)
+                continue
+            start, stop = span.offsets()
+            if (
+                latest_stop is None
+                or latest_stop < start
+                or (latest_stop == start and not include_tangent_timespans)
             ):
-                current_list.append(current_timespan)
+                groups.append(type(self)())
+            groups[-1].append(span)
+            if latest_stop is None or latest_stop < stop:
+                latest_stop = stop
+            if include_tangent_timespans:
+                endpoints[start] = endpoints[stop] = groups[-1]
+
+        # A point can touch an interior endpoint of an overlap chain.
+        # It must never interrupt that chain or extend its occupied region.
+        for point in points:
+            offset = point.start_offset
+            if offset in endpoints:
+                endpoints[offset].append(point)
             else:
-                timespan_lists.append(current_list)
-                current_list = type(self)([current_timespan])
-            if latest_stop_offset < current_timespan.stop_offset:
-                latest_stop_offset = current_timespan.stop_offset
-        if current_list:
-            timespan_lists.append(current_list)
-        return tuple(timespan_lists)
+                group = type(self)([point])
+                groups.append(group)
+                if include_tangent_timespans:
+                    endpoints[offset] = group
+        if points:
+            for group in groups:
+                group.sort()
+            groups.sort(key=lambda group: group[0])
+        return tuple(groups)
 
     def reflect(self, axis: _duration.Offset | None = None) -> TimespanList:
         """
-        Reflects timespans.
+        Reflects each timespan in place without changing its list position.
 
-        Operates in place.
+        Uses the midpoint of the list's bounds by default. An unbounded list
+        requires an explicit finite axis. Call ``sort()`` after reflection
+        when chronological order is wanted.
 
         ..  container:: example
 
@@ -3345,9 +3374,9 @@ class TimespanList(list):
             >>> abjad.show(timespans, scale=0.5) # doctest: +SKIP
 
             >>> for _ in timespans: _
-            Timespan(Offset(Fraction(0, 1)), Offset(Fraction(4, 1)))
-            Timespan(Offset(Fraction(4, 1)), Offset(Fraction(7, 1)))
             Timespan(Offset(Fraction(7, 1)), Offset(Fraction(10, 1)))
+            Timespan(Offset(Fraction(4, 1)), Offset(Fraction(7, 1)))
+            Timespan(Offset(Fraction(0, 1)), Offset(Fraction(4, 1)))
 
         ..  container:: example
 
@@ -3364,20 +3393,19 @@ class TimespanList(list):
             >>> abjad.show(timespans, range_=(0, 30), scale=0.5) # doctest: +SKIP
 
             >>> for _ in timespans: _
-            Timespan(Offset(Fraction(20, 1)), Offset(Fraction(24, 1)))
-            Timespan(Offset(Fraction(24, 1)), Offset(Fraction(27, 1)))
             Timespan(Offset(Fraction(27, 1)), Offset(Fraction(30, 1)))
+            Timespan(Offset(Fraction(24, 1)), Offset(Fraction(27, 1)))
+            Timespan(Offset(Fraction(20, 1)), Offset(Fraction(24, 1)))
 
         """
+        if not self:
+            return self
         if axis is None:
             axis = self.axis()
+            if axis is None:
+                raise ValueError("Reflecting an unbounded list requires a finite axis.")
         assert isinstance(axis, _duration.Offset), repr(axis)
-        timespans = []
-        for timespan in self:
-            timespan = timespan.reflect(axis=axis)
-            timespans.append(timespan)
-        timespans.reverse()
-        self[:] = timespans
+        self[:] = [timespan.reflect(axis=axis) for timespan in self]
         return self
 
     def remove_degenerate_timespans(self) -> TimespanList:
@@ -3409,9 +3437,15 @@ class TimespanList(list):
 
     def repeat_to_stop_offset(self, stop_offset: _duration.Offset) -> TimespanList:
         """
-        Repeats timespans to ``stop_offset``.
+        Repeats the entire pattern in place up to absolute ``stop_offset``.
 
-        Operates in place.
+        Translates each cycle by the original bounding duration, preserving
+        gaps, overlaps and list order. Truncates all copies crossing the
+        target. The last event may end earlier if the target falls in a gap.
+
+        Empty lists and lists already ending at the target remain unchanged.
+        Raises ValueError for an earlier target or when extension requires
+        repeating a pattern without a finite, positive metrical duration.
 
         ..  container:: example
 
@@ -3434,25 +3468,46 @@ class TimespanList(list):
 
         """
         assert isinstance(stop_offset, _duration.Offset), repr(stop_offset)
-        assert self.is_sorted()
-        assert self.stop_offset() <= stop_offset
-        current_timespan_index = 0
-        if self:
-            while self.stop_offset() < stop_offset:
-                current_timespan = self[current_timespan_index]
-                translation = self.stop_offset() - current_timespan.start_offset
-                new_timespan = current_timespan.translate(translation)
-                self.append(new_timespan)
-                current_timespan_index += 1
-            if stop_offset < self.stop_offset():
-                self[-1] = self[-1].set_offsets(stop_offset=stop_offset)
+        bounds = self.timespan()
+        if bounds is None or bounds.stop_offset == stop_offset:
+            return self
+        if stop_offset < bounds.stop_offset:
+            raise ValueError("Repetition can not shorten the original pattern.")
+        start, stop = bounds.offsets()
+        if not isinstance(start, _duration.Offset) or not isinstance(
+            stop, _duration.Offset
+        ):
+            raise ValueError("Repetition requires finite bounds.")
+        period = stop - start
+        if period <= _duration.Duration(0):
+            raise ValueError("Repetition requires a positive metrical duration.")
+
+        additions = []
+        translation = period
+        while start + translation < stop_offset:
+            for timespan in self:
+                repeated = timespan.translate(translation)
+                if stop_offset <= repeated.start_offset:
+                    continue
+                if stop_offset < repeated.stop_offset:
+                    repeated = dataclasses.replace(repeated, stop_offset=stop_offset)
+                additions.append(repeated)
+            translation += period
+        self.extend(additions)
         return self
 
     def rotate(self, count) -> TimespanList:
         """
-        Rotates by ``count`` contiguous timespans.
+        Rotates timespans in place, to the right for positive ``count``.
 
-        Operates in place.
+        Empty lists and whole cycles leave the list unchanged. Otherwise
+        requires chronologically ordered, contiguous timespans spanning a
+        finite, positive metrical duration. The outer displacements must
+        match because the original end and beginning meet after rotation.
+        Raises ValueError if these conditions fail.
+
+        Preserves metrical bounds. The displacement at the cut becomes the
+        displacement at both outer boundaries.
 
         ..  container:: example
 
@@ -3494,31 +3549,34 @@ class TimespanList(list):
 
         """
         assert isinstance(count, int)
-        assert self.all_are_contiguous()
+        if not self:
+            return self
         elements_to_move = count % len(self)
         if elements_to_move == 0:
             return self
-        left_timespans = self[:-elements_to_move]
-        right_timespans = self[-elements_to_move:]
-        split_offset = right_timespans[0].start_offset
-        translation_to_left = split_offset - self.start_offset()
-        # translation_to_left *= -1
-        translation_to_left = -1 * translation_to_left
-        translation_to_right = self.stop_offset() - split_offset
-        translated_right_timespans = []
-        for right_timespan in right_timespans:
-            translated_right_timespan = right_timespan.translate_offsets(
-                translation_to_left, translation_to_left
-            )
-            translated_right_timespans.append(translated_right_timespan)
-        translated_left_timespans = []
-        for left_timespan in left_timespans:
-            translated_left_timespan = left_timespan.translate_offsets(
-                translation_to_right, translation_to_right
-            )
-            translated_left_timespans.append(translated_left_timespan)
-        new_timespans = translated_right_timespans + translated_left_timespans
-        self[:] = new_timespans
+        if not self.is_sorted():
+            raise ValueError("Rotation requires chronological order.")
+        if not self.all_are_contiguous():
+            raise ValueError("Rotation requires contiguous timespans.")
+        start = self[0].start_offset
+        stop = self[-1].stop_offset
+        if not isinstance(start, _duration.Offset) or not isinstance(
+            stop, _duration.Offset
+        ):
+            raise ValueError("Rotation requires finite bounds.")
+        if start.fraction == stop.fraction:
+            raise ValueError("Rotation requires a positive metrical duration.")
+        if start.displacement != stop.displacement:
+            raise ValueError("Rotation requires matching outer displacements.")
+
+        left = self[:-elements_to_move]
+        right = self[-elements_to_move:]
+        split = right[0].start_offset
+        to_left = start - split
+        to_right = stop - split
+        rotated = [timespan.translate(to_left) for timespan in right]
+        rotated.extend(timespan.translate(to_right) for timespan in left)
+        self[:] = rotated
         return self
 
     def round_offsets(
@@ -3617,13 +3675,13 @@ class TimespanList(list):
 
     def scale(self, multiplier: fractions.Fraction, anchor=_enums.LEFT) -> TimespanList:
         """
-        Scales timespan by ``multiplier`` relative to ``anchor``.
+        Scales each timespan by ``multiplier`` about its own anchored endpoint.
 
         Operates in place.
 
         ..  container:: example
 
-            Scales timespans relative to timespan list start offset:
+            Scales each timespan relative to its own start offset:
 
             >>> timespans = abjad.TimespanList([
             ...     abjad.Timespan(abjad.duration.offset(0), abjad.duration.offset(3)),
@@ -3642,7 +3700,7 @@ class TimespanList(list):
 
         ..  container:: example
 
-            Scales timespans relative to timespan list stop offset:
+            Scales each timespan relative to its own stop offset:
 
             >>> timespans = abjad.TimespanList([
             ...     abjad.Timespan(abjad.duration.offset(0), abjad.duration.offset(3)),
@@ -3811,7 +3869,10 @@ class TimespanList(list):
         anchor: _duration.Offset | None = None,
     ) -> TimespanList:
         """
-        Stretches timespans by ``multiplier`` relative to ``anchor``.
+        Stretches all timespans by ``multiplier`` about a common finite anchor.
+
+        Defaults to the earliest start offset. Supply ``anchor`` explicitly
+        when the list has no finite lower bound.
 
         Operates in place.
 
@@ -3853,16 +3914,15 @@ class TimespanList(list):
 
         """
         assert isinstance(multiplier, fractions.Fraction), repr(multiplier)
-        timespans = []
+        if not self:
+            return self
         if anchor is None:
-            self_start_offset = self.start_offset()
-            assert isinstance(self_start_offset, _duration.Offset)
-            anchor = self_start_offset
+            start = self.start_offset()
+            if not isinstance(start, _duration.Offset):
+                raise ValueError("Stretching requires a finite anchor.")
+            anchor = start
         assert isinstance(anchor, _duration.Offset), repr(anchor)
-        for timespan in self:
-            timespan = timespan.stretch(multiplier, anchor)
-            timespans.append(timespan)
-        self[:] = timespans
+        self[:] = [timespan.stretch(multiplier, anchor) for timespan in self]
         return self
 
     def translate(
@@ -3956,6 +4016,55 @@ class TimespanList(list):
             timespans.append(timespan)
         self[:] = timespans
         return self
+
+
+def _annotations_agree(a: typing.Any, b: typing.Any) -> bool:
+    if a is b:
+        return True
+    if a is None or b is None:
+        return False
+    try:
+        return (a == b) is True and (b == a) is True
+    except Exception:
+        # User annotations need not support comparison.
+        return False
+
+
+def _duration_between(
+    start: _duration.Offset | _math.NegativeInfinity,
+    stop: _duration.Offset | _math.Infinity,
+) -> _duration.Duration | _math.Infinity:
+    if isinstance(start, _math.NegativeInfinity) or isinstance(stop, _math.Infinity):
+        return infinity
+    return stop - start
+
+
+def _intersection_offsets(
+    spans: collections.abc.Sequence[Timespan],
+) -> (
+    tuple[_duration.Offset | _math.NegativeInfinity, _duration.Offset | _math.Infinity]
+    | None
+):
+    """Returns the occupied intersection of a nonempty sequence."""
+    start = max(span.start_offset for span in spans)
+    stop = min(span.stop_offset for span in spans)
+    if start < stop:
+        return start, stop
+    return None
+
+
+def _make_region(
+    start: _duration.Offset | _math.NegativeInfinity,
+    stop: _duration.Offset | _math.Infinity,
+    sources: collections.abc.Sequence[Timespan],
+) -> Timespan:
+    first = sources[0]
+    if all(span is first for span in sources):
+        return dataclasses.replace(first, start_offset=start, stop_offset=stop)
+    annotation = first.annotation
+    if not all(_annotations_agree(annotation, span.annotation) for span in sources):
+        annotation = None
+    return Timespan(start, stop, annotation=annotation)
 
 
 def _format_postscript_argument(argument):

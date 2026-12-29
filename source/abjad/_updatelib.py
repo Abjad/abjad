@@ -389,7 +389,9 @@ def _update_offsets_in_seconds(
         assert isinstance(timespan_start_offset, _duration.Offset)
         if timespan.start_offset <= component_start_offset < timespan.stop_offset:
             local_offset = component_start_offset - timespan_start_offset
-            multiplier = local_offset / timespan.duration()
+            timespan_duration = timespan.duration()
+            assert isinstance(timespan_duration, _duration.Duration)
+            multiplier = local_offset / timespan_duration
             assert _duration.is_fraction(multiplier)
             duration = multiplier * duration_in_seconds
             assert _duration.is_fraction(duration)
@@ -398,7 +400,9 @@ def _update_offsets_in_seconds(
             the_start_offset = offset
         if timespan.start_offset <= component_stop_offset < timespan.stop_offset:
             local_offset = component_stop_offset - timespan_start_offset
-            multiplier = local_offset / timespan.duration()
+            timespan_duration = timespan.duration()
+            assert isinstance(timespan_duration, _duration.Duration)
+            multiplier = local_offset / timespan_duration
             assert _duration.is_fraction(multiplier)
             duration = multiplier * duration_in_seconds
             assert _duration.is_fraction(duration)
