@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "abjad"
-version = "3.31"
+version = "4.0"
 description = "Abjad is a Python API for building LilyPond files."
 license-files = ["LICENSE"]
 readme = "README.rst"

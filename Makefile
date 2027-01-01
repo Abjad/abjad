@@ -1,5 +1,6 @@
-.PHONY: black-check black-reformat build clean docs flake8 gh-pages isort-check \
+.PHONY: black-check black-reformat build clean docs flake8 isort-check \
 	isort-reformat mypy pytest pytest-coverage reformat release lint test
+.PHONY: check-dist check-docs publish-dist publish-docs release-docs
 
 black-check:
 	black --check --diff .
@@ -7,8 +8,25 @@ black-check:
 black-reformat:
 	black .
 
+VERSION = $(shell python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+DIST = dist/abjad-$(VERSION)
+ARTIFACTS = $(DIST).tar.gz $(DIST)-py3-none-any.whl
+PAGES_REPO = https://github.com/Abjad/abjad.github.io.git
+PAGES_BRANCH = master
+
 build:
-	python -m build
+	test -n "$(VERSION)"
+	rm -f $(DIST).sha256
+	python -m build $(BUILD_FLAGS)
+	twine check --strict $(ARTIFACTS)
+	shasum -a 256 $(ARTIFACTS) > $(DIST).sha256
+
+check-dist:
+	shasum -a 256 $(ARTIFACTS) | diff - $(DIST).sha256
+	twine check --strict $(ARTIFACTS)
+
+publish-dist: check-dist
+	twine upload $(ARTIFACTS)
 
 clean:
 	find . -name '*.pyc' -delete
@@ -23,16 +41,28 @@ flake_options = --isolated --max-line-length=88
 flake8:
 	flake8 ${flake_ignore} ${flake_options}
 
-gh-pages:
-	rm -rf gh-pages/
-	git clone --depth=1 https://github.com/Abjad/abjad.github.io.git gh-pages
-	rsync -rtv --delete --exclude=.git docs/build/html/ gh-pages/
-	cd gh-pages && \
-		touch .nojekyll && \
-		git add --all . && \
-		git commit --allow-empty -m "Update docs" && \
-		git push origin master
-	rm -rf gh-pages/
+release-docs:
+	$(MAKE) -C docs clean
+	$(MAKE) -C docs html SPHINXOPTS="-W $(SPHINXOPTS)"
+	$(MAKE) check-docs
+
+check-docs:
+	test -s docs/build/html/index.html
+	test -s docs/build/html/objects.inv
+	head -n 3 docs/build/html/objects.inv | grep -Fxq "# Version: $(VERSION)"
+
+publish-docs: check-docs
+	@set -eu; \
+	site=$$(mktemp -d); \
+	trap 'rm -rf "$$site"' EXIT; \
+	git clone --single-branch --branch "$(PAGES_BRANCH)" "$(PAGES_REPO)" "$$site"; \
+	rsync -r --delete --exclude=.git --exclude=/CNAME docs/build/html/ "$$site/"; \
+	touch "$$site/.nojekyll"; \
+	git -C "$$site" add --all; \
+	if ! git -C "$$site" diff --cached --quiet; then \
+		git -C "$$site" commit -m "Update documentation for $(VERSION)"; \
+		git -C "$$site" push origin "HEAD:refs/heads/$(PAGES_BRANCH)"; \
+	fi
 
 isort-check:
 	isort --case-sensitive --check-only --diff --line-width=88 --multi-line=3 \
@@ -57,12 +87,8 @@ pytest-coverage:
 
 reformat: black-reformat isort-reformat
 
-release:
-	make -C docs/ clean html
-	make clean
-	make build
-	twine upload dist/*
-	make gh-pages
+# Prepare locally. Publication always requires separate explicit targets.
+release: build release-docs
 
 lint: black-check flake8 isort-check mypy
 
