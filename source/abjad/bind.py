@@ -232,7 +232,7 @@ def attach(
         ::
 
             * indicator
-            * abjad.Wrapper
+            * abjad.wrapper.Wrapper
             * abjad.BeforeGraceContainer (DEPRECATED)
             * abjad.AfterGraceContainer  (DEPRECATED)
 

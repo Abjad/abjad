@@ -24,7 +24,7 @@ class Wrapper:
 
     ..  container:: example
 
-        Use ``abjad.get.attach()`` to attach an indicator to a component.
+        Use ``abjad.attach()`` to attach an indicator to a component.
 
         Use ``abjad.get.wrapper()`` to inspect the wrapper that is created.
 
