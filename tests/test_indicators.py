@@ -281,3 +281,28 @@ def test_indicators_Dynamic_01():
     with pytest.raises(Exception) as exception:
         abjad.attach(dynamic_2, voice[0])
     assert "attempting to attach conflicting indicator" in str(exception)
+
+
+@pytest.mark.parametrize(
+    "pair",
+    [(3, 8), (4, 4), (1, 3), (4, 3), (5, 14)],
+    ids=["3/8", "4/4", "1/3", "4/3", "5/14"],
+)
+@pytest.mark.parametrize("hide", [False, True], ids=["visible", "hidden"])
+@pytest.mark.parametrize(
+    "partial", [None, abjad.Duration(1, 8)], ids=["full", "pickup"]
+)
+def test_indicators_TimeSignature_format(pair, hide, partial):
+    """Format only the requested pickup and meter, without warning directives."""
+    staff = abjad.Staff("c'8")
+    score = abjad.Score([staff])
+    note = score[0][0]
+    signature = abjad.TimeSignature(pair, partial=partial)
+    abjad.attach(signature, note, hide=hide)
+    expected = []
+    if not hide:
+        if partial is not None:
+            expected.append(r"\partial 8")
+        expected.append(rf"\time {pair[0]}/{pair[1]}")
+    expected.append("c'8")
+    assert abjad.lilypond(note).splitlines() == expected

@@ -7333,9 +7333,6 @@ class TimeSignature:
         assert wrapper is not None
         contributions = _contributions.ContributionsBySite()
         site = getattr(contributions, self.site)
-        if not self.is_dyadic() and wrapper.hide() is False:
-            string = '#(ly:expect-warning "strange time signature found")'
-            site.commands.append(string)
         strings = self._get_lilypond_format(wrapper)
         site.commands.extend(strings)
         return contributions
@@ -7422,8 +7419,7 @@ class TimeSignature:
             >>> abjad.TimeSignature((7, 12)).is_dyadic()
             False
 
-            Nondyadic time signatures suppress LilyPond "strange time
-            signature" warning:
+            Attaches a nondyadic 4/3 time signature to the first note of a tuplet:
 
             >>> tuplet = abjad.Tuplet("3:2", "c'4 d' e' f'")
             >>> abjad.makers.tweak_tuplet_bracket_edge_height(tuplet)
@@ -7440,7 +7436,6 @@ class TimeSignature:
                 \tweak edge-height #'(0.7 . 0)
                 \tuplet 3/2
                 {
-                    #(ly:expect-warning "strange time signature found")
                     \time 4/3
                     c'4
                     d'4

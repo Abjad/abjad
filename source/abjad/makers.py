@@ -392,7 +392,6 @@ def make_leaves(
                     \tweak edge-height #'(0.7 . 0)
                     \tuplet 14/8
                     {
-                        #(ly:expect-warning "strange time signature found")
                         \time 5/14
                         d''2
                         ~
