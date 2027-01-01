@@ -1,14 +1,9 @@
 import os
-import pathlib
-import re
 import sys
 
 import abjad
 
 sys.path.insert(0, os.path.abspath("../../source"))
-version_file = pathlib.Path("../../source/abjad/_version.py").read_text()
-match = re.search(r'__version__ = ["\'](.+?)["\']', version_file)
-version = match.group(1) if match else "unknown"
 
 autodoc_member_order = "groupwise"
 
@@ -39,17 +34,17 @@ html_js_files = [
     "inject-autosummary-fqns.js",
     "inject-fqns.js",
 ]
+html_baseurl = "https://abjad.github.io/"
 html_last_updated_fmt = "%b %d, %Y"
 html_logo = "_static/abjad-logo.png"
 html_show_sphinx = False
 html_static_path = ["_static"]
 html_theme = "sphinx_rtd_theme"
 html_theme_options = {
-    "canonical_url": "https://abjad.github.io",
     "navigation_depth": 1,
     "sticky_navigation": False,
     "style_external_links": True,
-    "style_nav_header_background": "#BB2299",
+    "style_nav_header_background": "#004488",
 }
 
 intersphinx_mapping = {
@@ -60,7 +55,6 @@ intersphinx_mapping = {
 project = "Abjad"
 pygments_style = "sphinx"
 
-release = version
 rst_epilog = """
 ..  _Bača: https://github.com/trevorbaca
 ..  _Florian Hollerweger: https://www.hfmt-koeln.de/musik/lehrende-musik/prof-dr-florian-hollerweger/
@@ -103,3 +97,4 @@ uqbar_book_use_black = True
 uqbar_book_use_cache = True
 
 version = abjad.__version__
+release = version

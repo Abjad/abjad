@@ -56,6 +56,30 @@ class AbjadGrapher(uqbar.graphs.Grapher):
 
 
 # TODO: maybe move to separate module
+def _resolve_stylesheet_directories(directories, *, base=None) -> list[pathlib.Path]:
+    if isinstance(directories, (str, bytes)) or not isinstance(
+        directories, collections.abc.Sequence
+    ):
+        raise TypeError("stylesheet_directories must be a sequence of paths.")
+    result: list[pathlib.Path] = []
+    for item in directories:
+        if not isinstance(item, (str, os.PathLike)):
+            raise TypeError(f"Expected a stylesheet directory path, got {item!r}.")
+        if item == "":
+            raise ValueError("Empty stylesheet directory path.")
+        directory = pathlib.Path(item).expanduser()
+        if base is not None:
+            directory = pathlib.Path(base) / directory
+        directory = directory.resolve()
+        if not directory.exists():
+            raise FileNotFoundError(f"Missing stylesheet directory: {directory}")
+        if not directory.is_dir():
+            raise NotADirectoryError(f"Expected stylesheet directory: {directory}")
+        if directory not in result:
+            result.append(directory)
+    return result
+
+
 class LilyPondIO:
     """
     LilyPond IO.
@@ -65,6 +89,14 @@ class LilyPondIO:
     entire stem. Use ``output_directory`` for the destination directory.
     Empty strings, path separators, null characters and trailing periods
     are invalid.
+
+    With ``should_copy_stylesheets=True``, Abjad copies its own stylesheets
+    first. Set ``stylesheet_directories`` to a sequence of additional directory
+    paths. An empty sequence selects only Abjad's stylesheets. The default
+    ``None`` uses the personal ``sphinx_stylesheets_directory`` setting.
+    Explicit directories are deduplicated in first-occurrence order.
+    Later directories override earlier files of the same name. The generated
+    LilyPond input always takes precedence.
     """
 
     def __init__(
@@ -78,6 +110,7 @@ class LilyPondIO:
         should_open=True,
         should_persist_log=True,
         string=None,
+        stylesheet_directories=None,
         **keywords,
     ):
         self.flags = [] if flags is None else flags
@@ -89,6 +122,7 @@ class LilyPondIO:
         self.should_open = bool(should_open)
         self.should_persist_log = bool(should_persist_log)
         self.string = string
+        self.stylesheet_directories = stylesheet_directories
 
     def __call__(self):
         with _contextmanagers.Timer() as format_timer:
@@ -248,13 +282,17 @@ class LilyPondIO:
 
     def stylesheets_directories(self) -> list[pathlib.Path]:
         """
-        Gets stylesheets directories.
+        Returns stylesheet directories in copy order.
         """
-        directories = []
-        path = getattr(abjad, "__path__")
-        abjad_path = pathlib.Path(path[0])
-        directory = abjad_path / "scm"
-        directories.append(directory)
+        builtin = pathlib.Path(abjad.__file__).parent / "scm"
+        directories = [builtin]
+        if self.stylesheet_directories is not None:
+            for directory in _resolve_stylesheet_directories(
+                self.stylesheet_directories
+            ):
+                if directory != builtin.resolve():
+                    directories.append(directory)
+            return directories
         try:
             string = configuration["sphinx_stylesheets_directory"]
         except KeyError:

@@ -5,6 +5,7 @@ import hashlib
 import inspect
 import os
 import pathlib
+import re
 import shutil
 
 import docutils
@@ -159,12 +160,20 @@ class AbjadModuleDocumenter(uqbar.apis.documenters.ModuleDocumenter):
         return "\n".join(result)
 
     def _build_preamble(self) -> list[str]:
-        header = f"abjad.{self.package_name}"
+        header = self.package_path
+        # Preserve links to headings that used only the final module name.
+        legacy = f"abjad.{self.package_name}"
         result: list[str] = [
             f".. _{self.reference_name}:",
+            *([f".. _{legacy}:"] if legacy != header else []),
             "",
             header,
             "=" * len(header),
+            "",
+            f".. py:module:: {self.package_path}",
+            "",
+            # Autosummary entries already use fully qualified names.
+            ".. py:currentmodule:: None",
         ]
         return result
 
@@ -409,6 +418,16 @@ def on_builder_inited(app):
 
 
 class LilyPondExtension(Extension):
+    """
+    Renders LilyPond examples in Sphinx.
+
+    Set ``abjad_stylesheet_directories`` in ``conf.py`` to a sequence of
+    additional directories, for example ``["../styles"]``. Relative paths
+    start at the configuration directory. An empty list uses only Abjad's
+    stylesheets. Omitting the setting retains personal configuration.
+    Clean the HTML build after changing stylesheet files or directories.
+    """
+
     class Kind(enum.Enum):
         IMAGE = 1
         AUDIO = 2
@@ -517,6 +536,7 @@ class LilyPondExtension(Extension):
             should_open=False,
             should_persist_log=False,
             string=node[0],
+            stylesheet_directories=self.builder.config.abjad_stylesheet_directories,
         )
         if not list(output_directory.glob(glob)):
             _, _, _, success, log = lilypond_io()
@@ -644,13 +664,48 @@ def on_html_collect_pages(app):
     return []
 
 
+def _configure_stylesheets(app, config):
+    paths = config.abjad_stylesheet_directories
+    if paths is not None:
+        config.abjad_stylesheet_directories = _io._resolve_stylesheet_directories(
+            paths, base=app.confdir
+        )
+
+
+_TRACEBACK_FRAME = re.compile(
+    r'(?m)^(  File ")(?:[A-Za-z]:)?[/\\](?:[^"\n]*[/\\])?'
+    r'(?:source|site-packages)[/\\]([^"\n]+\.py)(?=", line \d+)'
+)
+
+
+def _portable_tracebacks(app, doctree):
+    """Keep package-relative filenames in rendered Python tracebacks."""
+
+    def shorten(match):
+        return match[1] + match[2].replace("\\", "/")
+
+    for block in doctree.findall(docutils.nodes.literal_block):
+        if len(block) != 1 or not isinstance(block[0], docutils.nodes.Text):
+            continue
+        text = str(block[0])
+        if "Traceback (most recent call last):" not in text:
+            continue
+        result = _TRACEBACK_FRAME.sub(shorten, text)
+        if result != text:
+            block[0] = docutils.nodes.Text(result)
+            block.rawsource = result
+
+
 def setup(app):
+    # Run after Uqbar has executed the examples.
+    app.connect("doctree-read", _portable_tracebacks, priority=600)
+    app.add_config_value("abjad_stylesheet_directories", None, "html")
+    app.connect("config-inited", _configure_stylesheets)
     app.connect("builder-inited", on_builder_inited)
     app.connect("html-collect-pages", on_html_collect_pages)
     app.add_css_file("abjad.css")
     app.add_directive("docs", HiddenDoctestDirective)
     app.add_directive("thumbnail", ThumbnailDirective)
-    app.add_js_file("ga.js")
     app.add_node(
         thumbnail_block,
         html=[visit_thumbnail_block_html, None],
