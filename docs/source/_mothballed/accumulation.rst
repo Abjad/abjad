@@ -108,7 +108,6 @@ The functions we'll use:
     ...     \context {
     ...         \Score
     ...         \remove Bar_number_engraver
-    ...         \remove Default_bar_line_engraver
     ...         \remove Timing_translator
     ...         \override Beam.breakable = ##t
     ...         \override Glissando.breakable = ##t
@@ -123,13 +122,12 @@ The functions we'll use:
     ...         \override TupletBracket.springs-and-rods = #ly:spanner::set-spacing-rods
     ...         \override TupletNumber.text = #tuplet-number::calc-fraction-text
     ...         autoBeaming = ##f
-    ...         proportionalNotationDuration = \musicLength 8
+    ...         proportionalNotationDuration = #1/8
     ...         tupletFullLength = ##t
     ...     }
     ...     \context {
     ...         \Staff
     ...         \consists Timing_translator
-    ...         \consists Default_bar_line_engraver
     ...         \override TimeSignature.style = #'numbered
     ...     }
     ...     \context {

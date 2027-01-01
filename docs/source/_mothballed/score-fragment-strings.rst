@@ -478,8 +478,8 @@ We define more functions:
     ...             else:
     ...                 articulation = abjad.Articulation("upbow")
     ...             abjad.attach(articulation, chord)
-    ...     string = r'''\markup \concat { \musicglyph "scripts.downbow"'''
-    ...     string += r''' \hspace #1 \musicglyph "scripts.upbow" }'''
+    ...     string = r'''\markup \concat { \musicglyph "scripts.udownbow"'''
+    ...     string += r''' \hspace #1 \musicglyph "scripts.uupbow" }'''
     ...     markup = abjad.Markup(string)
     ...     abjad.attach(markup, score["Violin_1_Voice"][65 - 1][0])
     ...     markup = abjad.Markup(string)
@@ -547,7 +547,7 @@ We define more functions:
     ...         \override VerticalAxisGroup.staff-staff-spacing = #'(
     ...             (basic-distance . 0) (minimum-distance . 0)
     ...             (padding . 8) (stretchability . 0))
-    ...         markFormatter = #format-mark-box-numbers
+    ...         rehearsalMarkFormatter = #format-mark-box-numbers
     ...     }
     ... }
     ... 

@@ -2100,7 +2100,7 @@ def group_by_measure(argument) -> list[list]:
         >>> staff = abjad.Staff("c'4 d' e' f' g' a' b' c''")
         >>> abjad.setting(staff).autoBeaming = False
         >>> score = abjad.Score([staff])
-        >>> string = r"\musicLength 16"
+        >>> string = "#1/16"
         >>> abjad.setting(score).proportionalNotationDuration = string
 
         >>> result = abjad.select.leaves(score)
@@ -6821,8 +6821,11 @@ def with_next_leaf(argument, *, grace: bool | None = None) -> list[_score.Leaf]:
         [Note("e'8"), Note("e'8"), Rest('r8')]
         [Note("f'8")]
 
+        Skip the final note because it has no next leaf to stop the pedal.
+
         >>> for item in result:
-        ...     abjad.piano_pedal(item, context="Staff")
+        ...     if len(item) > 1:
+        ...         abjad.piano_pedal(item, context="Staff")
         ...
 
         >>> abjad.label.color_leaves(result, ["#red", "#blue"])
@@ -6867,8 +6870,6 @@ def with_next_leaf(argument, *, grace: bool | None = None) -> list[_score.Leaf]:
                 \sustainOff
                 \abjad-color-music #'blue
                 f'8
-                \sustainOff
-                \sustainOn
             }
 
     ..  container:: example

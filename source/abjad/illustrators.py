@@ -187,7 +187,7 @@ def _illustrate_pitch_class_segment(
         \override Flag.stencil = ##f
         \override Stem.stencil = ##f
         \override TimeSignature.stencil = ##f
-        proportionalNotationDuration = \musicLength 1*1/12
+        proportionalNotationDuration = #1/12
     }
 }
 
@@ -260,7 +260,7 @@ def components(
     """
     Wraps ``components`` in LilyPond file for doc examples.
 
-    Sets LilyPond ``proportionalSpacingDuration`` to 1/24.
+    Sets LilyPond ``proportionalNotationDuration`` to 1/24.
     """
     time_signatures = time_signatures or []
     assert all(isinstance(_, _indicators.TimeSignature) for _ in time_signatures), repr(
@@ -292,7 +292,7 @@ def components(
     \context
     {
         \Score
-        proportionalNotationDuration = \musicLength 1*1/24
+        proportionalNotationDuration = #1/24
     }
 }
 """

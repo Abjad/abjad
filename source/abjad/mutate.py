@@ -1418,8 +1418,8 @@ def replace(argument, recipients, *, wrappers: bool = False) -> None:
 
     ..  container:: example
 
-        Replaces in-score tuplet (and children of tuplet) with notes. Functions
-        exactly the same as container setitem; preserves both hairpin and slur:
+        Replaces in-score tuplet (and children of tuplet) with notes. Reattaches
+        the dynamic, hairpin start and slur start to the first replacement note:
 
         >>> tuplet_1 = abjad.Tuplet("3:2", "c'4 d'4 e'4")
         >>> tuplet_2 = abjad.Tuplet("3:2", "d'4 e'4 f'4")
@@ -1460,6 +1460,7 @@ def replace(argument, recipients, *, wrappers: bool = False) -> None:
         >>> abjad.mutate.replace([tuplet_1], notes)
         >>> abjad.attach(abjad.Dynamic('p'), voice[0])
         >>> abjad.attach(abjad.StartHairpin('<'), voice[0])
+        >>> abjad.attach(abjad.StartSlur(), voice[0])
         >>> abjad.show(voice) # doctest: +SKIP
 
         ..  docs::
@@ -1470,6 +1471,7 @@ def replace(argument, recipients, *, wrappers: bool = False) -> None:
             {
                 c'16
                 \p
+                (
                 \<
                 d'16
                 e'16
@@ -1925,7 +1927,14 @@ def split(
         >>> staff = abjad.Staff([voice])
         >>> abjad.hairpin('p < f', voice[:])
         >>> abjad.override(staff).DynamicLineSpanner.staff_padding = 3
-        >>> abjad.show(staff) # doctest: +SKIP
+        >>> layout = r'''
+        ... \layout {
+        ...     \context { \Voice \name CustomVoice \alias Voice }
+        ...     \context { \Staff \accepts CustomVoice }
+        ... }
+        ... '''
+        >>> lilypond_file = abjad.LilyPondFile([staff, layout])
+        >>> abjad.show(lilypond_file) # doctest: +SKIP
 
         ..  docs::
 
@@ -1955,7 +1964,7 @@ def split(
         ...     durations,
         ...     cyclic=True,
         ... )
-        >>> abjad.show(staff) # doctest: +SKIP
+        >>> abjad.show(lilypond_file) # doctest: +SKIP
 
         ..  docs::
 

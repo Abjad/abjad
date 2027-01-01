@@ -60,7 +60,7 @@ LilyPond settings to format examples:
     ...         \override SpanBar.stencil = ##f
     ...         \override Stem.stencil = ##f
     ...         \override TimeSignature.transparent = ##t
-    ...         proportionalNotationDuration = \musicLength 16
+    ...         proportionalNotationDuration = #1/16
     ...     }
     ... }
     ... """

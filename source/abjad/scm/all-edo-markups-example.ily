@@ -1,4 +1,4 @@
-\version "2.25.16"
+\version "2.26.0"
 #(set-default-paper-size "letterportrait")
 #(set-global-staff-size 15)
 
@@ -22,7 +22,7 @@
     \override SpacingSpanner.uniform-stretching = ##t
 \context {
 	\Score
-	proportionalNotationDuration = \musicLength 1*1/30
+	proportionalNotationDuration = #1/30
 	barNumberVisibility = ##f
 }
 }

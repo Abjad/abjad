@@ -67,13 +67,13 @@ example:
     ...         \Score
     ...         \override BarLine.stencil = ##f
     ...         \override Clef.stencil = ##f
-    ...         \override SpacingSpanner.strict-spacing = ##t
+    ...         \override SpacingSpanner.strict-note-spacing = ##t
     ...         \override SystemStartBar.stencil = ##f
     ...         \override Stem.stencil = ##f
     ...         \override TextScript.color = #blue
     ...         \override TextScript.staff-padding = 5
     ...         \override TimeSignature.transparent = ##t
-    ...         proportionalNotationDuration = \musicLength 16
+    ...         proportionalNotationDuration = #1/16
     ...     }
     ... }
     ... """

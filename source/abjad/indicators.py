@@ -4047,7 +4047,7 @@ class RehearsalMark:
         >>> mark = abjad.RehearsalMark(number=1)
         >>> abjad.attach(mark, staff[0])
         >>> scheme = "#format-mark-box-alphabet"
-        >>> abjad.setting(score).markFormatter = scheme
+        >>> abjad.setting(score).rehearsalMarkFormatter = scheme
         >>> abjad.show(score) # doctest: +SKIP
 
         ..  docs::
@@ -4057,7 +4057,7 @@ class RehearsalMark:
             \new Score
             \with
             {
-                markFormatter = #format-mark-box-alphabet
+                rehearsalMarkFormatter = #format-mark-box-alphabet
             }
             <<
                 \new Staff

@@ -46,7 +46,7 @@ Abjad numbers pitches like this:
     ...         \override Stem.stencil = ##f
     ...         \override TextScript.staff-padding = #6
     ...         \override TimeSignature.stencil = ##f
-    ...         proportionalNotationDuration = \musicLength 1*1/56
+    ...         proportionalNotationDuration = #1/56
     ...     }
     ... }"""
 

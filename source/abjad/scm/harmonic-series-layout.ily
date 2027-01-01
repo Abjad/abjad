@@ -1,4 +1,4 @@
-\version "2.25.16"
+\version "2.26.0"
 
 \layout
 {
@@ -18,6 +18,6 @@
   \context
   {
       \Score
-      proportionalNotationDuration = \musicLength 1*1/30
+      proportionalNotationDuration = #1/30
   }
 }

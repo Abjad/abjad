@@ -1404,7 +1404,6 @@ class Meter:
             >>> engravers = [
             ...     'Timing_translator',
             ...     'Time_signature_engraver',
-            ...     'Default_bar_line_engraver',
             ...     ]
             >>> score.remove_commands().extend(engravers)
             >>> score[0].consists_commands().extend(engravers)
@@ -1420,7 +1419,6 @@ class Meter:
                 {
                     \remove Timing_translator
                     \remove Time_signature_engraver
-                    \remove Default_bar_line_engraver
                 }
                 <<
                     \new Staff
@@ -1428,7 +1426,6 @@ class Meter:
                     {
                         \consists Timing_translator
                         \consists Time_signature_engraver
-                        \consists Default_bar_line_engraver
                     }
                     {
                         {
@@ -1466,7 +1463,6 @@ class Meter:
                     {
                         \consists Timing_translator
                         \consists Time_signature_engraver
-                        \consists Default_bar_line_engraver
                     }
                     {
                         {
@@ -1522,7 +1518,6 @@ class Meter:
                 {
                     \remove Timing_translator
                     \remove Time_signature_engraver
-                    \remove Default_bar_line_engraver
                 }
                 <<
                     \new Staff
@@ -1530,7 +1525,6 @@ class Meter:
                     {
                         \consists Timing_translator
                         \consists Time_signature_engraver
-                        \consists Default_bar_line_engraver
                     }
                     {
                         {
@@ -1568,7 +1562,6 @@ class Meter:
                     {
                         \consists Timing_translator
                         \consists Time_signature_engraver
-                        \consists Default_bar_line_engraver
                     }
                     {
                         {
@@ -1624,7 +1617,6 @@ class Meter:
                 {
                     \remove Timing_translator
                     \remove Time_signature_engraver
-                    \remove Default_bar_line_engraver
                 }
                 <<
                     \new Staff
@@ -1632,7 +1624,6 @@ class Meter:
                     {
                         \consists Timing_translator
                         \consists Time_signature_engraver
-                        \consists Default_bar_line_engraver
                     }
                     {
                         {
@@ -1674,7 +1665,6 @@ class Meter:
                     {
                         \consists Timing_translator
                         \consists Time_signature_engraver
-                        \consists Default_bar_line_engraver
                     }
                     {
                         {
